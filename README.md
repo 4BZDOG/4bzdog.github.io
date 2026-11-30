@@ -88,6 +88,7 @@ Every plate is a small module in `src/js/scenes/` that exports `(host, { reduced
 | `band6` | A typed HSC answer marked in red pen, capped at Band 3, then rewritten to Band 5 |
 | `maths` | Seeded worksheet generator with a rolling seed odometer and SVG diagrams |
 | `puzzle` | Word search generated from a vocab list, then solved word by word |
+| `sudoku` | A Sudoku generated with symmetric clue removal that keeps exactly one solution, then solved cell by cell with its row, column and box lit |
 | `softeng` | Linear search traced through a flowchart, NESA pseudocode and an array |
 | `entcomp` | A small data set collected, cleaned and charted, with the tallest bar called out as the insight |
 | `comptech` | A robot reads a sensor, decides and drives, shown as a live Input → Process → Output chart and pseudocode; click the grid to place walls and it re-plans with BFS |
