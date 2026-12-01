@@ -8,7 +8,8 @@
 // projects.json holds the hand-written copy. GitHub supplies the numbers (commits, dates,
 // descriptions) and any public repo that isn't in projects.json yet lands in the "Lab" group.
 
-import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp, rm, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -435,4 +436,42 @@ await rm(DIST, { recursive: true, force: true });
 await cp(SRC, DIST, { recursive: true, filter: (f) => path.basename(f) !== 'index.html' || path.dirname(f) !== SRC });
 await writeFile(path.join(DIST, 'index.html'), html);
 
+// ---------------------------------------------------------------- cache busting
+
+// GitHub Pages caches each file for 10 minutes under the same URL, so after a deploy a browser
+// can pair new HTML with an old stylesheet or script. Stamp every CSS and JS file with a hash of
+// its contents instead. Unchanged files keep their hash and stay cached.
+async function hashAssets() {
+  const hashes = new Map();
+  for (const rel of await readdir(DIST, { recursive: true })) {
+    if (!/\.(?:css|js)$/.test(rel)) continue;
+    const contents = await readFile(path.join(DIST, rel));
+    const key = rel.split(path.sep).join('/');
+    hashes.set(key, createHash('sha256').update(contents).digest('hex').slice(0, 10));
+  }
+  return hashes;
+}
+
+const assetHashes = await hashAssets();
+const MAIN_TAG = /<script type="module" src="js\/main\.js[^"]*"><\/script>/;
+
+// Stylesheet links and main.js get ?v=<hash>. Other URLs (Google Fonts, the favicon) are left alone.
+let page = await readFile(path.join(DIST, 'index.html'), 'utf8');
+page = page.replace(/(href|src)="([^"?#:]+\.(?:css|js))"/g, (m, attr, url) =>
+  assetHashes.has(url) ? `${attr}="${url}?v=${assetHashes.get(url)}"` : m);
+
+// Modules imported by main.js use their resolved URLs, so an import map sends each of them to the
+// versioned file and every importer shares one module instance. Browsers without import maps just
+// load the plain URLs. The map must come before the first module script.
+if (!MAIN_TAG.test(page)) throw new Error('index.html has no <script type="module" src="js/main.js"> tag to add the import map before');
+const imports = {};
+for (const rel of [...assetHashes.keys()].filter((k) => k.endsWith('.js') && k !== 'js/main.js').sort()) {
+  imports[`./${rel}`] = `./${rel}?v=${assetHashes.get(rel)}`;
+}
+const importMap = `<script type="importmap">${JSON.stringify({ imports }).replace(/</g, '\\u003c')}</script>`;
+page = page.replace(MAIN_TAG, (tag) => `${importMap}\n  ${tag}`);
+await writeFile(path.join(DIST, 'index.html'), page);
+
+const styleCount = [...assetHashes.keys()].filter((k) => k.endsWith('.css')).length;
+console.log(`cache-busted ${styleCount} stylesheets and ${assetHashes.size - styleCount} scripts`);
 console.log(`built dist/ · ${projects.length} projects · stats ${live ? 'live from GitHub' : 'from snapshot'}`);
