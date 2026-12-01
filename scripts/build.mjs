@@ -439,12 +439,12 @@ await writeFile(path.join(DIST, 'index.html'), html);
 // ---------------------------------------------------------------- cache busting
 
 // GitHub Pages caches each file for 10 minutes under the same URL, so after a deploy a browser
-// can pair new HTML with an old stylesheet or script. Stamp every CSS and JS file with a hash of
-// its contents instead. Unchanged files keep their hash and stay cached.
+// can pair new HTML with an old stylesheet or script. Stamp every CSS, JS and SVG file with a hash
+// of its contents instead. Unchanged files keep their hash and stay cached.
 async function hashAssets() {
   const hashes = new Map();
   for (const rel of await readdir(DIST, { recursive: true })) {
-    if (!/\.(?:css|js)$/.test(rel)) continue;
+    if (!/\.(?:css|js|svg)$/.test(rel)) continue;
     const contents = await readFile(path.join(DIST, rel));
     const key = rel.split(path.sep).join('/');
     hashes.set(key, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -455,9 +455,10 @@ async function hashAssets() {
 const assetHashes = await hashAssets();
 const MAIN_TAG = /<script type="module" src="js\/main\.js[^"]*"><\/script>/;
 
-// Stylesheet links and main.js get ?v=<hash>. Other URLs (Google Fonts, the favicon) are left alone.
+// Stylesheet links, the favicon and main.js get ?v=<hash>, so a new icon shows up straight away
+// too. Absolute URLs (Google Fonts, the share image) are left alone.
 let page = await readFile(path.join(DIST, 'index.html'), 'utf8');
-page = page.replace(/(href|src)="([^"?#:]+\.(?:css|js))"/g, (m, attr, url) =>
+page = page.replace(/(href|src)="([^"?#:]+\.(?:css|js|svg))"/g, (m, attr, url) =>
   assetHashes.has(url) ? `${attr}="${url}?v=${assetHashes.get(url)}"` : m);
 
 // Modules imported by main.js use their resolved URLs, so an import map sends each of them to the
@@ -472,6 +473,7 @@ const importMap = `<script type="importmap">${JSON.stringify({ imports }).replac
 page = page.replace(MAIN_TAG, (tag) => `${importMap}\n  ${tag}`);
 await writeFile(path.join(DIST, 'index.html'), page);
 
-const styleCount = [...assetHashes.keys()].filter((k) => k.endsWith('.css')).length;
-console.log(`cache-busted ${styleCount} stylesheets and ${assetHashes.size - styleCount} scripts`);
+const countOf = (ext) => [...assetHashes.keys()].filter((k) => k.endsWith(ext)).length;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+console.log(`cache-busted ${plural(countOf('.css'), 'stylesheet')}, ${plural(countOf('.js'), 'script')} and ${plural(countOf('.svg'), 'image')}`);
 console.log(`built dist/ · ${projects.length} projects · stats ${live ? 'live from GitHub' : 'from snapshot'}`);
