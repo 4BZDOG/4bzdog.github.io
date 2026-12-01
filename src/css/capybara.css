@@ -1,27 +1,27 @@
 /* ==========================================================================
-   Dot-matrix dog: a pixel mascot that walks the top edge as the scroll marker.
-   dog.js draws the sprite; this file places the element and styles its bubbles.
-   The root is pointer-events: none, so only the dog's own 48x36 box is clickable.
+   Pixel capybara: the mascot that waddles along the top edge as the scroll marker.
+   capybara.js draws the sprite; this file places the element and styles its bubbles.
+   The root is pointer-events: none, so only the capybara's own 78x60 box is clickable.
    ========================================================================== */
 
-.dg-root {
-  --dog-accent: #ece6d8;
+.cb-root {
+  --capy-accent: #ffb040;
   position: fixed;
   left: 0;
   top: 2px;
   z-index: 70;
-  width: 48px;
-  height: 36px;
+  width: 78px;
+  height: 60px;
   pointer-events: none;
   will-change: transform;
 }
-.dg-root[hidden],
-.dg-probe[hidden] { display: none; }
+.cb-root[hidden],
+.cb-probe[hidden] { display: none; }
 
-.dg-dog {
+.cb-capy {
   display: block;
-  width: 48px;
-  height: 36px;
+  width: 78px;
+  height: 60px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -33,41 +33,43 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.dg-canvas {
-  width: 48px;
-  height: 36px;
+.cb-canvas {
+  width: 78px;
+  height: 60px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.dg-root.is-back .dg-canvas { transform: scaleX(-1); }
+/* The sprite faces the way it walks; capybara.js mirrors it, so the zeds stay readable. */
+.cb-capy:focus-visible { outline: 2px solid var(--capy-accent); outline-offset: 2px; }
 
 /* Bubbles sit beside the dog and flip to its left near the right edge. */
-.dg-say,
-.dg-tip {
+.cb-say,
+.cb-tip {
   position: absolute;
-  top: 6px;
-  left: calc(100% + 8px);
+  top: 16px;
+  left: calc(100% + 6px);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   transform: translateY(-3px);
   transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
 }
-.dg-root.is-left .dg-say,
-.dg-root.is-left .dg-tip { left: auto; right: calc(100% + 8px); }
+.cb-root.is-left .cb-say,
+.cb-root.is-left .cb-tip { left: auto; right: calc(100% + 6px); }
 
-.dg-say {
+.cb-say {
   padding: 6px 10px 7px;
   border: 1px solid var(--line-2);
   border-radius: 12px 12px 12px 3px;
+  border-color: color-mix(in srgb, var(--capy-accent) 45%, var(--line-2));
   background: var(--panel);
   color: var(--text);
   font: italic 500 15px/1 var(--serif);
 }
-.dg-root.is-left .dg-say { border-radius: 12px 12px 3px 12px; }
-.dg-say.is-on { opacity: 1; transform: none; }
+.cb-root.is-left .cb-say { border-radius: 12px 12px 3px 12px; }
+.cb-say.is-on { opacity: 1; transform: none; }
 
-.dg-tip {
+.cb-tip {
   padding: 6px 10px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
@@ -79,13 +81,13 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .dg-dog:hover ~ .dg-tip { opacity: 1; transform: none; }
+  .cb-capy:hover ~ .cb-tip { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dg-say,
-  .dg-tip { transition: none; transform: none; }
+  .cb-say,
+  .cb-tip { transition: none; transform: none; }
 }
 
 /* The bark takes over from the hover hint. */
-.dg-root:has(.dg-say.is-on) .dg-tip { opacity: 0 !important; }
+.cb-root:has(.cb-say.is-on) .cb-tip { opacity: 0 !important; }

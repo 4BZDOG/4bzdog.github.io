@@ -344,7 +344,7 @@ function initCountUp() {
 import('./motion.js').then((m) => m.default({ reduced })).catch((e) => console.warn('motion layer unavailable', e));
 import('./texture.js').then((m) => m.default({ reduced })).catch((e) => console.warn('texture layer unavailable', e));
 import('./nav.js').then((m) => m.default({ reduced })).catch((e) => console.warn('navigation layer unavailable', e));
-import('./dog.js').then((m) => m.default({ reduced })).catch((e) => console.warn('mascot unavailable', e));
+import('./capybara.js').then((m) => m.default({ reduced })).catch((e) => console.warn('mascot unavailable', e));
 import('./toybox.js').then((m) => m.default({ reduced })).catch((e) => console.warn('toybox unavailable', e));
 
 initReveal();
