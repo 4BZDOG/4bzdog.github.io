@@ -369,6 +369,35 @@
       }
     },
     {
+      "repo": "sudoku-print-studio",
+      "group": "work",
+      "title": "Sudoku Print Studio",
+      "kind": "Puzzle generator",
+      "subject": "Logic · Any year",
+      "scene": "sudoku",
+      "accent": "#b8e35a",
+      "tagline": "Class sets of unique Sudoku, ready to print.",
+      "description": "Generate Sudoku at Easy, Medium, Hard or Expert, graded by the logic each puzzle needs, and print a set of up to 30 distinct puzzles, each with its own short ID. Print one or two to a page with a cut line, back to back with solutions on the reverse, or add a small answer key and teacher answer sheets. Every puzzle is checked to have exactly one solution.",
+      "features": [
+        "Easy to Expert, graded by the logic each puzzle needs",
+        "Class sets of up to 30 unique puzzles, each with its own ID",
+        "One or two per page with a cut line, or back-to-back printing",
+        "A4, US Letter or Universal layout, with optional answer keys"
+      ],
+      "stack": [
+        "Vanilla JS",
+        "CSS print layout",
+        "Playwright"
+      ],
+      "cta": "Make a class set",
+      "caption": "A Sudoku generated, clues removed one pair at a time, then solved with its row, column and box lit.",
+      "alt": "A printed-style Sudoku grid being generated and then filled in cell by cell in blue pencil, with the row, column and box of each new digit lightly tinted.",
+      "pricing": {
+        "model": "free",
+        "note": "Free for every classroom. No sign-up, nothing to install."
+      }
+    },
+    {
       "repo": "HSC_SoftwareEngineering",
       "group": "work",
       "title": "Software Engineering Notes",
