@@ -1,7 +1,7 @@
 /* ==========================================================================
    Pixel capybara: the mascot that waddles along the top edge as the scroll marker.
    capybara.js draws the sprite; this file places the element and styles its bubbles.
-   The root is pointer-events: none, so only the capybara's own 78x60 box is clickable.
+   The root is pointer-events: none, so only the capybara's own 90x60 box is clickable.
    ========================================================================== */
 
 .cb-root {
@@ -10,7 +10,7 @@
   left: 0;
   top: 2px;
   z-index: 70;
-  width: 78px;
+  width: 90px;
   height: 60px;
   pointer-events: none;
   will-change: transform;
@@ -20,7 +20,7 @@
 
 .cb-capy {
   display: block;
-  width: 78px;
+  width: 90px;
   height: 60px;
   margin: 0;
   padding: 0;
@@ -34,7 +34,7 @@
 }
 
 .cb-canvas {
-  width: 78px;
+  width: 90px;
   height: 60px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;

@@ -1,19 +1,24 @@
 // A pixel capybara with a fruit on its head, waddling along the top edge as the scroll-progress
-// marker. Its horizontal position is the page's scroll progress. It waddles while the page scrolls
-// (and runs, kicking up dust, when the scroll is fast), stands, then settles into a loaf, blinks,
-// twitches an ear and eventually dozes off. At the bottom of the page it soaks in a steaming hot
-// spring. Now and then a small bird lands on it. The fruit takes the colour of the project on
-// screen. Clicking squeaks, bounces the fruit and dispatches `fetch:open` for the quick-jump palette.
+// marker. It glides to its place on the bar, waddles while the page scrolls (and gallops, kicking
+// up dust, when the scroll is fast), hops round when it changes direction, then settles into a
+// loaf. Resting, it chews, sniffs, looks up, blinks, twitches an ear, yawns and dozes off, and
+// birds and the odd butterfly come to visit. At the bottom of the page it sinks into a steaming
+// hot spring with yuzu floating in it, and shakes itself dry when it climbs out. The fruit takes
+// the colour of the project on screen. Clicking squeaks, bounces the fruit and dispatches
+// `fetch:open` for the quick-jump palette.
 //
-// Everything is drawn on a 26 × 20 canvas from small pixel parts. The animation runs on one short
-// timer only while something is moving, and stops completely once the capybara is fast asleep, so
-// an idle mascot costs nothing.
+// The canvas is a 30 × 20 grid of 3 px blocks, but parts are placed in 1 px steps, so bobbing,
+// breathing and swaying move smoothly while the art stays chunky. One requestAnimationFrame loop
+// runs only while something moves and stops completely once the capybara is fast asleep, so an
+// idle mascot costs nothing.
 
-export const W = 26;
+export const W = 30;
 export const H = 20;
-const CAPY_W = W * 3;
-const FPS = 12;
+export const S = 3;
+const M = 2; // margin: the 26-pixel sprite sits 2 blocks in from each side
+const CAPY_W = W * S;
 const DEFAULT_FRUIT = 'rgb(255, 176, 64)';
+const YUZU = 'rgb(255, 196, 58)';
 
 const COLOURS = {
   '#': '#b07a4f', // fur
@@ -23,14 +28,18 @@ const COLOURS = {
   o: '#140c08', // eye
   n: '#40281a', // nose, mouth, feet
   g: '#6cc24a', // leaf
-  b: '#5d7fa8', // bird
-  B: '#e9edf5', // bird's breast
   k: '#ffcf5a', // beak
-  w: '#3f8fb8', // hot-spring water
-  W: '#8fd0ea', // ripples
+  u: '#f6d2ff', // butterfly wings
+  U: '#c48ae0', // butterfly wing edges
+  v: '#2b2030', // butterfly body
   r: '#4a4c5c', // rocks
   R: '#6a6d80', // rock highlights
 };
+const BIRDS = [
+  { b: '#5d7fa8', B: '#e9edf5' }, // blue tit
+  { b: '#7a5a44', B: '#e0663a' }, // robin
+  { b: '#e0b52c', B: '#fff1a8' }, // canary
+];
 
 // ---------------------------------------------------------------- pixel parts
 
@@ -46,7 +55,7 @@ function sprite(rows, ox = 0, oy = 0) {
   rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') px.push([ox + x, oy + y, c]); }));
   return px;
 }
-/** Paints `top` over `base`: later pixels win. */
+/** Paints later parts over earlier ones. */
 const layer = (...parts) => {
   const map = new Map();
   for (const part of parts) for (const [x, y, c] of part) map.set(`${x},${y}`, [x, y, c]);
@@ -74,20 +83,31 @@ const BODY = layer(
     [13, [[22, 25, 'l']]],
     [14, [[22, 23, 'l']]],
   ]),
-  // Cheek and jaw line, nostril, mouth corner.
   [[16, 12, 'd'], [16, 13, 'd'], [17, 14, 'd'], [24, 11, 'n'], [25, 11, 'n'], [24, 14, 'n']],
 );
+// The head moves on its own for nods, sniffs and looking up.
+const isHead = ([x, y]) => x >= 16 && y <= 15;
+const HEAD = BODY.filter(isHead);
+const TORSO = BODY.filter((p) => !isHead(p));
 
+const EYE = [[19, 9, 'd'], [20, 9, 'd'], [20, 10, 'o']];
 const FACE = {
-  open: [[19, 9, 'd'], [20, 9, 'd'], [20, 10, 'o']],
+  open: EYE,
   blink: [[19, 10, 'n'], [20, 10, 'n'], [21, 10, 'n']],
   sleep: [[19, 10, 'n'], [20, 10, 'n'], [21, 10, 'd']],
-  squeak: [[19, 9, 'd'], [20, 9, 'd'], [20, 10, 'o'], [23, 14, 'n'], [24, 14, 'n'], [24, 15, 'n'], [23, 15, 'l']],
+  squeak: [...EYE, [23, 14, 'n'], [24, 14, 'n'], [24, 15, 'n'], [23, 15, 'l']],
+  chew: [...EYE, [23, 14, 'n'], [24, 14, 'n'], [22, 15, 'd']],
+  sniff: [...EYE, [24, 11, '#'], [25, 10, 'n'], [25, 11, 'n']],
+  up: [[19, 9, 'd'], [20, 9, 'o'], [21, 9, 'd']],
+  yawn: [[19, 10, 'n'], [20, 10, 'n'], [21, 10, 'n'], [22, 14, 'n'], [23, 14, 'n'], [24, 14, 'n'], [23, 15, 'n'], [24, 15, 'n'], [22, 15, 'l']],
+  cross: [[20, 9, 'd'], [21, 9, 'd'], [21, 10, 'o']],
+  wide: [[19, 8, 'd'], [20, 9, 'o'], [20, 10, 'o'], [21, 9, 'd']],
 };
 const EAR = {
   down: [[17, 7, 'e'], [18, 7, 'e'], [17, 8, 'e']],
   perk: [[17, 6, 'e'], [18, 6, 'e'], [16, 7, 'e'], [17, 7, 'e'], [18, 7, 'e'], [17, 8, 'e']],
   twitch: [[16, 7, 'e'], [17, 7, 'e'], [17, 8, 'e']],
+  back: [[15, 8, 'e'], [16, 8, 'e'], [17, 8, 'e']],
 };
 
 // Legs: near legs in fur, far legs in shade, feet dark. Rows 16–19; row 16 hides under the belly
@@ -106,34 +126,37 @@ const LEGS = {
     [...leg(6, -1, 'd'), ...leg(13, 1, 'd'), ...leg(3, 1), ...leg(15, -1)],
     [...leg(6, 0, 'd'), ...leg(13, 0, 'd'), ...leg(3, 0), ...leg(15, 0)],
   ],
-  // A gallop: legs flung out front and back, then gathered underneath.
   run: [
     [...leg(5, -2, 'd'), ...leg(14, 2, 'd'), ...leg(2, -2), ...leg(16, 2)],
+    [...leg(6, -1, 'd'), ...leg(12, 0, 'd'), ...leg(4, 0), ...leg(14, 1)],
     [...leg(7, 1, 'd'), ...leg(11, -1, 'd'), ...leg(5, 1), ...leg(13, -1)],
+    [...leg(6, 0, 'd'), ...leg(12, 1, 'd'), ...leg(3, -1), ...leg(15, 0)],
   ],
 };
 
-const FRUIT = sprite([
-  '..gg.',
-  '.hff.',
-  'fhfff',
-  'ffffF',
-  '.fFF.',
-], 18, 3);
-
+const FRUIT = sprite(['..gg.', '.hff.', 'fhfff', 'ffffF', '.fFF.'], 18, 3);
 const BIRD = {
   perch: sprite(['.bb.', 'bBok', '.n..']),
-  hop: sprite(['.bb.', 'bBok', '....']),
-  fly: [sprite(['b..b', '.bb.', 'bBok']), sprite(['....', 'bbbb', 'bBok'])],
+  peck: sprite(['....', '.bb.', 'bBok']),
+  fly: [sprite(['b..b', '.bb.', 'bBok']), sprite(['....', '.bBok', 'bb...'])],
 };
-
+const FLY = [sprite(['U.U', 'uvu']), sprite(['...', 'UvU'])];
 const ZED = sprite(['####', '..#.', '.#..', '####']);
 const HEART = sprite(['.#.#.', '#####', '.###.', '..#..']);
+const NOTE = sprite(['.##', '.#.', '.#.', '##.']);
+const BANG = sprite(['#', '#', '#', '.', '#']);
 
-// ---------------------------------------------------------------- colour helpers
+// ---------------------------------------------------------------- helpers
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+const pickWeighted = (list) => {
+  let r = Math.random() * list.reduce((n, [, w]) => n + w, 0);
+  for (const [item, w] of list) { r -= w; if (r <= 0) return item; }
+  return list[0][0];
+};
+/** Frame-rate independent approach: moves `v` towards `to` at a rate of `k` per second. */
+const ease = (v, to, k, dt) => v + (to - v) * (1 - Math.exp(-k * dt));
 function parseRgb(css) {
   const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(css || '');
   return m ? [+m[1], +m[2], +m[3]] : [255, 176, 64];
@@ -148,66 +171,94 @@ export function fruitPalette(css) {
 // ---------------------------------------------------------------- painting
 
 /**
- * Paints one frame. `scene` is a plain object, so the same function serves the live mascot and a
- * contact sheet of every pose:
- *   pose 'stand' | 'walk' | 'run' | 'loaf';  step (leg frame);  face 'open' | 'blink' | 'sleep' | 'squeak';
- *   ear 'down' | 'perk' | 'twitch';  back (facing left);  bob (body lift);  hop (fruit lift);
- *   onsen (in the hot spring);  t (seconds, for ripples);  bird null | { x, y, frame };
- *   fruit (CSS colour);  particles [{ kind, x, y, a }].
+ * Paints one frame on a (W·S) × (H·S) canvas. `scene` is a plain object, so the same function
+ * serves the live mascot and a contact sheet of every pose. All offsets are in blocks and may be
+ * fractional; they are rounded to whole canvas pixels.
+ *   gait 'stand' | 'walk' | 'run';  phase (leg cycle, 0–1 repeating);  low (0 standing → 1 loafing);
+ *   lift (body bob);  jump (whole capybara);  headDy;  shakeDx;  back (facing left);
+ *   face, ear;  fruit (CSS colour);  fruitDx, fruitDy;  water (surface row, or null);  t (seconds);
+ *   yuzus [{ x, y }];  bird { x, y, frame, flap, species, onBack };  fly { x, y, flap };
+ *   bubble (radius of a sleep bubble);  particles [{ kind, x, y, a }].
  */
 export function paint(ctx, scene) {
-  const loaf = scene.pose === 'loaf' || scene.onsen;
-  const dy = loaf ? 3 : -(scene.bob || 0);
-  const fx = (x) => (scene.back ? W - 1 - x : x);
-  const pal = { ...COLOURS, ...fruitPalette(scene.fruit) };
-  ctx.clearRect(0, 0, W, H);
-  const dot = (x, y, c, a = 1) => {
-    if (x < 0 || x >= W || y < 0 || y >= H) return;
+  const pal = { ...COLOURS, ...fruitPalette(scene.fruit), ...(BIRDS[scene.bird?.species || 0]) };
+  const jump = scene.jump || 0;
+  const bodyDy = (scene.low || 0) * 3 - (scene.lift || 0) - jump;
+  const headDy = bodyDy - (scene.headDy || 0);
+  const sdx = scene.shakeDx || 0;
+  const cx = (x, ox) => (scene.back ? W - 1 - (x + M) - ox : x + M + ox);
+  ctx.clearRect(0, 0, W * S, H * S);
+  const block = (x, y, c, a = 1) => {
     ctx.globalAlpha = a;
     ctx.fillStyle = pal[c] || c;
-    ctx.fillRect(x, y, 1, 1);
+    ctx.fillRect(Math.round(x * S), Math.round(y * S), S, S);
   };
-  const draw = (part, ox = 0, oy = 0, a = 1, flip = true) => {
-    for (const [x, y, c] of part) dot(flip ? fx(x + ox) : x + ox, y + oy, c, a);
-  };
+  const draw = (part, ox = 0, oy = 0, a = 1) => { for (const [x, y, c] of part) block(cx(x, ox), y + oy, c, a); };
+  const glyph = (part, x, y, c, a) => { for (const [gx, gy] of part) block(x + gx, y + gy, c, a); };
 
-  if (!loaf) {
-    const legs = scene.pose === 'run' ? LEGS.run[scene.step % 2]
-      : scene.pose === 'walk' ? LEGS.walk[scene.step % 4] : LEGS.stand;
-    draw(legs);
+  if ((scene.low || 0) < 0.999) {
+    const step = Math.floor((((scene.phase || 0) % 1) + 1) % 1 * 4);
+    draw(scene.gait === 'run' ? LEGS.run[step] : scene.gait === 'walk' ? LEGS.walk[step] : LEGS.stand, sdx, -jump);
   }
-  draw(BODY, 0, dy);
-  draw(FACE[scene.face] || FACE.open, 0, dy);
-  draw(EAR[scene.ear] || EAR.down, 0, dy);
-  draw(FRUIT, 0, dy - Math.round(scene.hop || 0));
+  draw(TORSO, sdx, bodyDy);
+  // A lifted head keeps a copy at body height underneath, so the neck stretches, never splits.
+  if (headDy < bodyDy - 0.05) draw(HEAD, sdx, bodyDy);
+  draw(HEAD, sdx, headDy);
+  draw(FACE[scene.face] || FACE.open, sdx, headDy);
+  draw(EAR[scene.ear] || EAR.down, sdx, headDy);
+  draw(FRUIT, sdx + (scene.fruitDx || 0), headDy - (scene.fruitDy || 0));
 
-  if (scene.bird) {
-    const b = scene.bird;
-    const part = b.frame === 'perch' ? BIRD.perch : b.frame === 'hop' ? BIRD.hop : BIRD.fly[b.flap || 0];
-    draw(part, Math.round(b.x), Math.round(b.y) + (b.onBack ? dy : 0));
+  const b = scene.bird;
+  if (b) {
+    const part = b.frame === 'fly' ? BIRD.fly[b.flap || 0] : BIRD[b.frame] || BIRD.perch;
+    draw(part, b.x, b.y + (b.onBack ? bodyDy : 0));
   }
+  if (scene.fly) draw(FLY[scene.fly.flap || 0], scene.fly.x, scene.fly.y);
 
-  if (scene.onsen) {
-    // Water over the lower body, with drifting ripple highlights and rocks at the rim.
-    const surface = 15;
-    for (let y = surface; y < H; y += 1) for (let x = 0; x < W; x += 1) dot(x, y, 'w', y === surface ? 0.92 : 0.97);
+  if (scene.water != null && scene.water < H) {
+    // The hot spring: water rises smoothly to its surface, with drifting ripple highlights,
+    // yuzu bobbing in it and rocks at the rim.
+    const top = scene.water;
     const t = scene.t || 0;
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = '#3f8fb8';
+    ctx.fillRect(0, Math.round(top * S), W * S, H * S - Math.round(top * S));
     for (let x = 0; x < W; x += 1) {
-      const wave = Math.sin(x * 0.9 + t * 3);
-      if (wave > 0.55) dot(x, surface, 'W');
-      if (Math.sin(x * 1.7 - t * 2.2) > 0.86) dot(x, surface + 2, 'W', 0.6);
+      if (Math.sin(x * 0.9 + t * 3) > 0.55) block(x, top, '#8fd0ea', 0.9);
+      if (Math.sin(x * 1.7 - t * 2.2) > 0.86 && top + 2 < H) block(x, top + 2, '#8fd0ea', 0.5);
     }
+    for (const y of scene.yuzus || []) {
+      const by = top - 0.6 + Math.sin(t * 2.1 + y.x) * 0.34;
+      glyph([[0, 0], [1, 0], [0, 1], [1, 1]], y.x, by, YUZU, 1);
+      block(y.x, by, '#fff1b8', 0.9);
+    }
+    const rim = clamp((H - top) / 4, 0, 1);
     for (const [x, y, c] of [[0, 16, 'r'], [0, 17, 'r'], [1, 17, 'R'], [0, 18, 'r'], [1, 18, 'r'], [0, 19, 'r'], [1, 19, 'r'], [2, 19, 'R'],
-      [25, 18, 'r'], [24, 19, 'r'], [25, 19, 'R'], [23, 19, 'r']]) dot(fx(x), y, c);
+      [W - 1, 17, 'r'], [W - 1, 18, 'r'], [W - 2, 18, 'R'], [W - 1, 19, 'r'], [W - 2, 19, 'r'], [W - 3, 19, 'R']]) block(x, y, c, rim);
+  }
+
+  if (scene.bubble > 0.2) {
+    // A sleep bubble from the nostril, drawn as a ring.
+    const r = scene.bubble;
+    const ox = cx(25, sdx) + (scene.back ? -1 : 1) * r * 0.75;
+    const oy = 11 + headDy + 0.5;
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = '#cfefff';
+    for (let a = 0; a < Math.PI * 2; a += 0.45) ctx.fillRect(Math.round((ox + Math.cos(a) * r) * S), Math.round((oy + Math.sin(a) * r) * S), 2, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round((ox - r * 0.4) * S), Math.round((oy - r * 0.45) * S), 2, 2);
   }
 
   for (const p of scene.particles || []) {
-    const x = Math.round(p.x), y = Math.round(p.y);
-    if (p.kind === 'steam') { dot(x, y, '#eef3f8', p.a * 0.8); dot(x + 1, y, '#eef3f8', p.a * 0.5); dot(x, y - 1, '#eef3f8', p.a * 0.55); dot(x + 1, y - 1, '#eef3f8', p.a * 0.25); }
-    else if (p.kind === 'dust') { dot(x, y, '#a9a196', p.a); dot(x + 1, y, '#a9a196', p.a * 0.6); dot(x, y - 1, '#a9a196', p.a * 0.5); }
-    else if (p.kind === 'zed') draw(ZED.map(([zx, zy]) => [zx, zy, '#c9d4ff']), x, y, p.a, false);
-    else if (p.kind === 'heart') draw(HEART.map(([hx, hy]) => [hx, hy, 'f']), x, y, p.a, false);
-    else if (p.kind === 'spark') dot(x, y, 'h', p.a);
+    const a = p.a;
+    if (p.kind === 'steam') { const k = a * a; block(p.x, p.y, '#eef3f8', k * 0.32); block(p.x + 0.67, p.y - 0.67, '#eef3f8', k * 0.18); }
+    else if (p.kind === 'dust') { block(p.x, p.y, '#a9a196', a); block(p.x + 0.8, p.y - 0.5, '#a9a196', a * 0.5); }
+    else if (p.kind === 'drop') block(p.x, p.y, '#8fd0ea', a);
+    else if (p.kind === 'zed') glyph(ZED, p.x, p.y, '#c9d4ff', a);
+    else if (p.kind === 'heart') glyph(HEART, p.x, p.y, 'f', a);
+    else if (p.kind === 'note') glyph(NOTE, p.x, p.y, '#ffe9a8', a);
+    else if (p.kind === 'bang') glyph(BANG, p.x, p.y, '#ffe27a', a);
+    else if (p.kind === 'spark') block(p.x, p.y, 'h', a);
   }
   ctx.globalAlpha = 1;
 }
@@ -235,8 +286,8 @@ function mount(still) {
   const say = make('span', 'cb-say');
   const probe = make('span', 'cb-probe');
   const ctx = canvas.getContext('2d');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * S;
+  canvas.height = H * S;
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Fetch a project (opens quick jump)');
   btn.append(canvas);
@@ -248,184 +299,332 @@ function mount(still) {
   root.append(btn, tip, say, probe);
   document.body.append(root);
 
-  // Live state. `idle` counts seconds since anything happened; past SLEEP_AT the capybara dozes,
-  // past FREEZE_AT the timer stops altogether until the next scroll, hover or click.
-  const SLEEP_AT = 9;
+  // Seconds of quiet before the capybara dozes, and before the loop stops for good.
+  const SLEEP_AT = 10;
   const FREEZE_AT = 40;
   const s = {
-    pose: 'stand', step: 0, face: 'open', ear: 'down', back: false, bob: 0, hop: 0, hopV: 0,
-    onsen: false, end: false, t: 0, idle: 0, spd: 0, y: scrollY, queued: false, hover: false,
-    fruit: DEFAULT_FRUIT, bird: null, birdIn: rand(10, 22), blinkIn: rand(2, 5), earIn: rand(3, 7),
-    faceUntil: 0, earUntil: 0, legClock: 0, particles: [], squeaking: false,
+    // where it is and how it moves
+    x: null, tx: 0, back: false, gait: 'stand', phase: 0, scrollV: 0, lastScroll: 0, y: scrollY,
+    low: 0, lowTo: 0, lift: 0, jump: 0, headDy: 0, shakeDx: 0,
+    turn: 0, shake: 0, popcorn: 0, startle: 0,
+    // the fruit on its head
+    fruit: DEFAULT_FRUIT, fruitDx: 0, fruitV: 0, fruitDy: 0, hopV: 0,
+    // the hot spring
+    end: false, onsen: false, water: H, yuzus: [{ x: 4, y: 0 }, { x: 11, y: 0 }],
+    // face and moods
+    face: 'open', ear: 'down', act: null, actIn: rand(2, 4), blinkIn: rand(2, 5), earIn: rand(3, 7),
+    yawned: false, asleep: false, bubble: 0, bubbleT: 0, squeaking: 0, hover: false,
+    // visitors and effects
+    bird: null, fly: null, visitIn: rand(6, 12), lastVisitor: 'fly', particles: [],
+    t: 0, idle: 0, raf: 0, last: 0,
   };
   const T = {};
   const stop = (k) => { clearTimeout(T[k]); T[k] = 0; };
   const later = (k, fn, ms) => { stop(k); T[k] = setTimeout(fn, ms); };
+  const sx = (x) => (s.back ? W - 1 - (x + M) : x + M);
+  const resting = () => s.lowTo === 1 && s.gait === 'stand';
+  const emit = (kind, x, y, extra = {}) => {
+    if (s.particles.length < 48) s.particles.push({ kind, x, y, a: 1, vx: 0, vy: 0, g: 0, life: 1, age: 0, ...extra });
+  };
+  const speak = (text, ms = 1100) => {
+    say.textContent = text;
+    say.classList.add('is-on');
+    later('sayOff', () => say.classList.remove('is-on'), ms);
+  };
 
-  const scene = () => ({ ...s, face: s.squeaking ? 'squeak' : s.face, ear: s.hover ? 'perk' : s.ear });
+  const scene = () => {
+    let face = s.face;
+    if (s.squeaking > 0) face = 'squeak';
+    else if (s.startle > 0) face = 'wide';
+    let ear = s.ear;
+    if (s.hover || s.popcorn > 0 || s.startle > 0) ear = 'perk';
+    else if (s.gait === 'run') ear = 'back';
+    return {
+      gait: s.gait, phase: s.phase, low: s.low, lift: s.lift, jump: s.jump, headDy: s.headDy, shakeDx: s.shakeDx,
+      back: s.back, face, ear, fruit: s.fruit, fruitDx: s.fruitDx, fruitDy: s.fruitDy,
+      water: s.water < H - 0.05 ? s.water : null, yuzus: s.yuzus, t: s.t,
+      bird: s.bird, fly: s.fly, bubble: s.bubble, particles: s.particles,
+    };
+  };
   const render = () => paint(ctx, scene());
 
-  const emit = (kind, x, y, extra = {}) => {
-    if (s.particles.length < 40) s.particles.push({ kind, x, y, a: 1, vx: 0, vy: 0, life: 1, age: 0, ...extra });
+  // ------------------------------------------------ idle repertoire
+
+  const ACTS = {
+    chew: { dur: 1.3, run(a) { const k = Math.floor(a.t * 7) % 2; s.face = k ? 'chew' : 'open'; s.headDy = k ? 0.34 : 0; } },
+    sniff: { dur: 1, run(a) { s.face = Math.floor(a.t * 9) % 2 ? 'sniff' : 'open'; s.headDy = Math.sin(Math.min(1, a.t / 0.3) * Math.PI / 2) * 0.67 * (1 - Math.max(0, a.t - 0.7) / 0.3); } },
+    look: { dur: 1.8, run(a) { const k = Math.sin(Math.PI * a.t / 1.8); s.headDy = k * 1; s.face = k > 0.4 ? 'up' : 'open'; } },
+    sway: { dur: 1.2, run(a) { s.fruitV += Math.sin(a.t * 9) * 0.5; } },
+    yawn: { dur: 1.6, run(a) { const k = Math.sin(Math.PI * a.t / 1.6); s.face = k > 0.25 ? 'yawn' : 'open'; s.headDy = k * 0.67; s.lift = k * 0.34; } },
   };
-  // Sprite-space x → canvas x, so emitters follow the way the capybara faces.
-  const sx = (x) => (s.back ? W - 1 - x : x);
+  const startAct = (name) => { s.act = { name, t: 0 }; };
 
-  const resting = () => s.pose === 'loaf' || s.onsen;
-  const busy = () => s.pose === 'walk' || s.pose === 'run' || s.hop > 0 || s.hopV !== 0 || s.particles.length > 0 || s.bird;
+  // ------------------------------------------------ the loop
 
-  // One timer drives everything. It keeps running while something moves or the capybara is awake
-  // and resting (blinks, steam, birds); it stops for good once the capybara has been idle too long.
-  const tick = () => {
-    T.anim = 0;
-    const dt = 1 / FPS;
+  const active = () =>
+    s.gait !== 'stand' || Math.abs(s.low - s.lowTo) > 0.01 || Math.abs((s.onsen ? 15 : H) - s.water) > 0.02 ||
+    Math.abs(s.tx - s.x) > 0.3 || s.particles.length > 0 || s.bird || s.fly || s.hopV !== 0 || s.fruitDy > 0 ||
+    Math.abs(s.fruitDx) > 0.02 || Math.abs(s.fruitV) > 0.02 || s.turn > 0 || s.shake > 0 || s.popcorn > 0 ||
+    s.startle > 0 || s.squeaking > 0 || s.act || s.hover || s.bubble > 0.05 || (s.lowTo === 1 && s.idle < FREEZE_AT);
+
+  const update = (dt) => {
     s.t += dt;
     s.idle += dt;
 
-    if (s.pose === 'walk' || s.pose === 'run') {
-      s.spd *= 0.86;
-      const rate = clamp(4 + s.spd / 6, 4, 14);
-      s.legClock += rate * dt;
-      if (s.legClock >= 1) {
-        s.legClock %= 1;
-        s.step += 1;
-        s.bob = s.pose === 'run' ? s.step % 2 : (s.step % 2 ? 1 : 0);
-        if (s.pose === 'run' && s.step % 2 === 0) emit('dust', sx(rand(0, 3)), 18, { vx: s.back ? 0.4 : -0.4, vy: -0.15, life: 0.6 });
-      }
-      if (s.spd > 26 && s.pose === 'walk') s.pose = 'run';
-      if (s.spd < 14 && s.pose === 'run') s.pose = 'walk';
-    } else {
-      s.bob = 0;
+    // Glide along the bar towards the scroll position.
+    if (s.x == null) s.x = s.tx;
+    const before = s.x;
+    s.x = ease(s.x, s.tx, 9, dt);
+    const vx = (s.x - before) / dt;
+    if (Math.abs(vx) > 12) {
+      const back = vx < 0;
+      if (back !== s.back && s.turn <= 0) { s.turn = 0.24; s.fruitV += back ? 3 : -3; }
+      s.back = back;
     }
 
-    // Fruit hop: a little gravity, a bounce, then rest.
-    if (s.hop > 0 || s.hopV !== 0) {
+    // Gait from how fast the page is scrolling.
+    s.scrollV = ease(s.scrollV, 0, 5, dt);
+    const sinceScroll = s.t - s.lastScroll;
+    const scrolling = sinceScroll < 0.18 && s.scrollV > 30;
+    const gliding = Math.abs(vx) > 20;
+    const moving = (scrolling || gliding) && !s.onsen;
+    s.gait = moving ? (scrolling && s.scrollV > 2400 ? 'run' : 'walk') : 'stand';
+    if (moving) {
+      s.lowTo = 0;
+      const rate = scrolling ? (s.gait === 'run' ? clamp(s.scrollV / 1400, 2.2, 4) : clamp(s.scrollV / 700, 1.1, 2.6)) : clamp(Math.abs(vx) / 30, 1, 2.6);
+      s.phase += dt * rate;
+      if (s.gait === 'run' && Math.random() < dt * 9) emit('dust', sx(rand(0, 3)), 18.5, { vx: s.back ? 3 : -3, vy: -1.2, life: 0.5 });
+    }
+    const bob = s.gait === 'walk' ? Math.abs(Math.sin(s.phase * Math.PI * 2)) * 0.67
+      : s.gait === 'run' ? Math.abs(Math.sin(s.phase * Math.PI * 2)) * 1 : 0;
+
+    // Settling into a loaf or getting up: the body sinks over the legs.
+    s.low = ease(s.low, s.lowTo, s.lowTo > s.low ? 5 : 9, dt);
+    s.water = ease(s.water, s.onsen ? 15 : H, s.onsen ? 2.2 : 3.5, dt);
+
+    // Body lift: walk bob, breathing while resting, the turn hop and popcorn jumps.
+    const breathing = s.lowTo === 1 && s.idle < FREEZE_AT ? (Math.sin(s.t * (s.asleep ? 1.6 : 2.4)) * 0.5 + 0.5) * 0.34 : 0;
+    s.lift = bob + breathing;
+    s.jump = 0;
+    if (s.turn > 0) { s.turn -= dt; s.jump += Math.sin(Math.PI * clamp(1 - s.turn / 0.24, 0, 1)) * 1.34; }
+    if (s.popcorn > 0) {
+      s.popcorn -= dt;
+      const k = (1.1 - s.popcorn) / 0.55;
+      s.jump += Math.abs(Math.sin(Math.PI * k)) * 2 * (k < 1 ? 1 : 0.6);
+      if (Math.random() < dt * 10) emit('spark', sx(rand(4, 20)), rand(8, 16), { vy: -rand(4, 9), vx: rand(-5, 5), g: 18, life: 0.5 });
+    }
+    if (s.startle > 0) { s.startle -= dt; s.jump += Math.sin(Math.PI * clamp(1 - s.startle / 0.5, 0, 1)) * 1.67; }
+    if (s.shake > 0) {
+      s.shake -= dt;
+      s.shakeDx = Math.sin(s.t * 48) * 0.67 * clamp(s.shake / 0.4, 0, 1);
+      if (Math.random() < dt * 40) emit('drop', sx(rand(2, 24)), rand(9, 15), { vx: rand(-9, 9), vy: -rand(5, 10), g: 30, life: 0.6 });
+    } else s.shakeDx = 0;
+
+    // The fruit: a damped spring that sways with turns, steps and stops, plus a vertical hop.
+    s.fruitV += (-s.fruitDx * 60 - s.fruitV * 7) * dt;
+    if (s.gait !== 'stand') s.fruitV += Math.cos(s.phase * Math.PI * 4) * (s.gait === 'run' ? 1.6 : 0.6) * dt * 10;
+    s.fruitDx = clamp(s.fruitDx + s.fruitV * dt, -1, 1);
+    if (s.fruitDy > 0 || s.hopV !== 0) {
       s.hopV -= 60 * dt;
-      s.hop += s.hopV * dt;
-      if (s.hop <= 0) {
-        s.hop = 0;
-        if (s.hopV < -12) { s.hopV = -s.hopV * 0.35; for (let i = 0; i < 3; i += 1) emit('spark', sx(rand(17, 23)), rand(6, 9) + (resting() ? 3 : 0), { vy: -rand(4, 8), vx: rand(-4, 4), life: 0.4 }); }
-        else s.hopV = 0;
+      s.fruitDy += s.hopV * dt;
+      if (s.fruitDy <= 0) {
+        s.fruitDy = 0;
+        if (s.hopV < -12) {
+          s.hopV = -s.hopV * 0.35;
+          s.fruitV += rand(-4, 4);
+          for (let i = 0; i < 3; i += 1) emit('spark', sx(rand(17, 23)), 6 + s.low * 3, { vy: -rand(4, 8), vx: rand(-4, 4), g: 20, life: 0.4 });
+        } else s.hopV = 0;
       }
     }
+    if (s.squeaking > 0) s.squeaking -= dt;
 
-    const asleep = s.idle > SLEEP_AT && resting() && !s.hover;
-    if (!s.squeaking && s.t > s.faceUntil) {
-      if (asleep) s.face = 'sleep';
-      else {
-        s.face = 'open';
-        s.blinkIn -= dt;
-        if (s.blinkIn <= 0) { s.face = 'blink'; s.faceUntil = s.t + 0.15; s.blinkIn = rand(2.2, 5.5); }
+    // Face, ears and the idle repertoire while resting.
+    const awake = !s.asleep;
+    s.headDy = ease(s.headDy, 0, 10, dt);
+    if (s.act) {
+      s.act.t += dt;
+      ACTS[s.act.name].run(s.act);
+      if (s.act.t >= ACTS[s.act.name].dur) { s.act = null; s.face = 'open'; }
+    } else if (awake) {
+      s.face = 'open';
+      s.blinkIn -= dt;
+      if (s.blinkIn <= 0) { s.blinkIn = rand(2.2, 5.5); s.faceUntil = s.t + 0.14; }
+      if (s.t < (s.faceUntil || 0)) s.face = 'blink';
+      if (resting() && s.low > 0.9) {
+        s.actIn -= dt;
+        if (s.idle > SLEEP_AT - 3 && !s.yawned) { s.yawned = true; startAct('yawn'); }
+        else if (s.actIn <= 0) {
+          s.actIn = rand(2.5, 6);
+          startAct(pickWeighted([['chew', 3], ['sniff', 2], ['look', 1.4], ['sway', 1]]));
+        }
       }
     }
-    if (s.t > s.earUntil) {
+    if (s.t > (s.earUntil || 0)) {
       s.ear = 'down';
       s.earIn -= dt;
-      if (s.earIn <= 0 && !asleep) { s.ear = 'twitch'; s.earUntil = s.t + 0.25; s.earIn = rand(3, 8); }
+      if (s.earIn <= 0 && awake) { s.ear = 'twitch'; s.earUntil = s.t + 0.22; s.earIn = rand(2.5, 7); }
     }
 
-    // Ambient particles: steam from the spring, zeds when asleep.
-    if (s.onsen && Math.random() < 0.5) emit('steam', rand(2, 24), 15, { vx: rand(-0.6, 0.6), vy: -rand(2.5, 4), life: rand(1.2, 2) });
-    if (asleep && s.idle < FREEZE_AT && Math.random() < 0.06) emit('zed', sx(12) - (s.back ? 3 : 0), 6, { vx: s.back ? 1.1 : -1.1, vy: -2, life: 1.8 });
+    // Sleep: after a yawn and enough quiet, eyes close, zeds drift up and, in the spring, a bubble.
+    if (!s.asleep && resting() && s.idle > SLEEP_AT && !s.act && !s.hover) s.asleep = true;
+    if (s.asleep) {
+      s.face = 'sleep';
+      if (s.idle < FREEZE_AT && Math.random() < dt * 0.9) emit('zed', sx(12) - (s.back ? 3 : 0), 5 + s.low * 2, { vx: s.back ? 1.1 : -1.1, vy: -2, life: 1.8 });
+      if (s.onsen && s.idle < FREEZE_AT) {
+        s.bubbleT += dt;
+        const cycle = s.bubbleT % 5.5;
+        s.bubble = cycle < 3.6 ? 0.6 + cycle / 3.6 * 1.9 + Math.sin(s.t * 1.6) * 0.15 : 0;
+        if (cycle >= 3.6 && cycle - dt < 3.6) for (let i = 0; i < 5; i += 1) emit('spark', sx(27), 11 + s.low * 3, { vx: rand(-6, 6), vy: rand(-6, 2), g: 10, life: 0.35 });
+      } else s.bubble = ease(s.bubble, 0, 8, dt);
+    } else s.bubble = ease(s.bubble, 0, 8, dt);
 
-    // The bird: flies in to perch on the back while the capybara rests, then leaves.
-    if (resting() && !s.bird && s.idle < FREEZE_AT - 8) {
-      s.birdIn -= dt;
-      if (s.birdIn <= 0) s.bird = { phase: 'in', x: s.back ? W : -4, y: 1, tx: sx(8) - 1, ty: 6, frame: 'fly', flap: 0, stay: rand(5, 9), onBack: false };
-    }
-    if (s.bird) {
-      const b = s.bird;
-      b.flap = Math.floor(s.t * 8) % 2;
-      if (b.phase === 'in') {
-        b.x += (b.tx - b.x) * 0.22; b.y += (b.ty - b.y) * 0.22;
-        if (Math.abs(b.x - b.tx) < 0.5 && Math.abs(b.y - b.ty) < 0.5) { b.phase = 'perch'; b.x = b.tx; b.y = b.ty; b.frame = 'perch'; b.onBack = true; }
-      } else if (b.phase === 'perch') {
-        b.stay -= dt;
-        b.frame = Math.sin(s.t * 3) > 0.92 ? 'hop' : 'perch';
-        if (b.stay <= 0 || !resting()) { b.phase = 'out'; b.frame = 'fly'; b.onBack = false; b.y += 3; }
-      } else {
-        b.x += s.back ? -1.6 : 1.6; b.y -= 0.7;
-        if (b.x > W + 4 || b.x < -6 || b.y < -4) { s.bird = null; s.birdIn = rand(14, 30); }
+    // Steam from the spring.
+    if (s.water < 17 && s.idle < FREEZE_AT && Math.random() < dt * 3.5) emit('steam', rand(1, W - 2), s.water - 0.5, { vx: rand(-0.6, 0.6), vy: -rand(2, 3.2), wob: rand(0, 6), life: rand(1.4, 2.2) });
+
+    // Visitors: one at a time, every so often while the capybara rests, alternating in kind.
+    if (!s.bird && !s.fly && resting() && s.low > 0.9 && s.idle < FREEZE_AT - 10) {
+      s.visitIn -= dt;
+      if (s.visitIn <= 0) {
+        const who = pickWeighted(s.lastVisitor === 'bird' ? [['fly', 3], ['bird', 2]] : [['bird', 3], ['fly', 1]]);
+        s.lastVisitor = who;
+        if (who === 'bird') s.bird = { phase: 'in', x: -6, y: -1, tx: 6, ty: 6, frame: 'fly', flap: 0, species: Math.floor(Math.random() * BIRDS.length), onBack: false, stay: rand(6, 10), next: 1.2 };
+        else s.fly = { phase: 'in', x: 24, y: -3, t: 0, flap: 0 };
       }
     }
+    updateBird(dt);
+    updateFly(dt);
 
     for (const p of s.particles) {
       p.age += dt;
-      p.x += p.vx * dt * (p.kind === 'steam' ? 1 + Math.sin(s.t * 4 + p.y) * 0.5 : 1);
+      p.vy += p.g * dt;
+      p.x += (p.vx + (p.wob != null ? Math.sin(s.t * 3 + p.wob) * 0.8 : 0)) * dt;
       p.y += p.vy * dt;
-      if (p.kind === 'spark') p.vy += 20 * dt;
       p.a = clamp(1 - p.age / p.life, 0, 1);
     }
     s.particles = s.particles.filter((p) => p.age < p.life);
-
-    render();
-    if (busy() || (resting() && s.idle < FREEZE_AT) || s.hover) T.anim = setTimeout(tick, 1000 / FPS);
   };
-  const kick = () => { if (!still && !T.anim && !document.hidden) T.anim = setTimeout(tick, 1000 / FPS); };
-  const wake = () => { s.idle = 0; if (s.face === 'sleep') s.face = 'open'; kick(); };
 
-  const setPose = (pose) => {
-    const next = still ? 'loaf' : pose;
-    if (s.pose === next || (next === 'walk' && s.pose === 'run')) return;
-    s.pose = next;
-    s.step = 0;
+  // Birds hop along the back, peck at the fruit and chirp, then leave.
+  const updateBird = (dt) => {
+    const b = s.bird;
+    if (!b) return;
+    b.flap = Math.floor(s.t * 9) % 2;
+    // Bird positions are in sprite space (cx() mirrors them with the capybara).
+    if (b.phase === 'in') {
+      // Flies in absolute coordinates, then rides the back (y relative to the body) once landed.
+      const landY = b.ty + s.low * 3;
+      b.x = ease(b.x, b.tx, 3.2, dt); b.y = ease(b.y, landY, 3.2, dt);
+      if (Math.abs(b.x - b.tx) < 0.35 && Math.abs(b.y - landY) < 0.35) { b.phase = 'perch'; b.x = b.tx; b.y = b.ty; b.frame = 'perch'; b.onBack = true; }
+    } else if (b.phase === 'perch') {
+      b.stay -= dt; b.next -= dt;
+      b.x = ease(b.x, b.tx, 8, dt);
+      if (b.next <= 0) {
+        b.next = rand(0.8, 1.8);
+        const what = pickWeighted([['hop', 3], ['peck', 2], ['chirp', 2], ['rest', 2]]);
+        if (what === 'hop') b.tx = clamp(b.tx + (Math.random() < 0.5 ? -2 : 2), 3, 8);
+        b.frame = what === 'peck' ? 'peck' : 'perch';
+        if (what === 'peck') later('peckOff', () => { if (s.bird) s.bird.frame = 'perch'; }, 260);
+        if (what === 'chirp') emit('note', sx(b.x + 3) - (s.back ? 2 : 0), b.y + s.low * 3 - 3, { vx: s.back ? -1.5 : 1.5, vy: -3, life: 0.9 });
+      }
+      if (b.stay <= 0 || !resting()) { b.phase = 'out'; b.frame = 'fly'; b.onBack = false; b.y += s.low * 3; }
+    } else {
+      b.x += 18 * dt; b.y -= 8 * dt;
+      if (b.x > W + 6 || b.y < -6) { s.bird = null; s.visitIn = rand(8, 16); }
+    }
+  };
+
+  // The butterfly flutters round the head, lands on the nose (cross-eyed if awake), flies off.
+  const updateFly = (dt) => {
+    const f = s.fly;
+    if (!f) return;
+    f.t += dt;
+    f.flap = Math.floor(s.t * (f.phase === 'nose' ? 3 : 12)) % 2;
+    const noseX = 23, noseY = 7 + s.low * 3;
+    if (f.phase === 'in') {
+      f.x = noseX + Math.sin(f.t * 2.6) * 5; f.y = noseY - 4 + Math.cos(f.t * 3.4) * 2.5;
+      if (f.t > 3.5) f.phase = 'land';
+    } else if (f.phase === 'land') {
+      f.x = ease(f.x, noseX, 6, dt); f.y = ease(f.y, noseY, 6, dt);
+      if (Math.abs(f.y - noseY) < 0.3) { f.phase = 'nose'; f.t = 0; }
+    } else if (f.phase === 'nose') {
+      f.x = noseX; f.y = noseY;
+      if (!s.act && !s.asleep) s.face = 'cross';
+      if (f.t > 1.8 || !resting()) { f.phase = 'out'; f.t = 0; s.face = 'open'; }
+    } else {
+      f.x += Math.sin(f.t * 6) * 0.3 + 6 * dt; f.y -= 7 * dt;
+      if (f.y < -4) { s.fly = null; s.visitIn = rand(8, 16); }
+    }
+  };
+
+  const frame = (now) => {
+    s.raf = 0;
+    const dt = clamp((now - (s.last || now)) / 1000, 0.001, 0.05);
+    s.last = now;
+    update(dt);
+    root.style.transform = `translate3d(${s.x.toFixed(1)}px, 0, 0)`;
+    root.classList.toggle('is-left', s.x + CAPY_W + 160 > (document.documentElement.clientWidth || innerWidth));
     render();
+    if (active()) s.raf = requestAnimationFrame(frame);
+    else s.last = 0;
+  };
+  const kick = () => { if (!still && !s.raf && !document.hidden) { s.last = 0; s.raf = requestAnimationFrame(frame); } };
+  const wake = (how) => {
+    const wasAsleep = s.asleep;
+    s.idle = 0;
+    s.asleep = false;
+    s.yawned = false;
+    s.face = 'open';
+    if (wasAsleep && how === 'hover') { s.popcorn = 1.1; s.fruitDy = 0.01; s.hopV = 14; speak('wheek!!', 900); }
+    if (wasAsleep && how === 'scroll') s.wokeAt = s.t;
     kick();
   };
+
+  // ------------------------------------------------ scroll, settle, click
 
   const place = () => {
     s.queued = false;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     root.hidden = max <= 1;
-    if (root.hidden) { stop('anim'); return; }
+    if (root.hidden) return;
     const vw = document.documentElement.clientWidth || innerWidth;
-    const y = scrollY;
-    const p = clamp(y / max, 0, 1);
+    const p = clamp(scrollY / max, 0, 1);
     // The run is the clear stretch of the top bar between the logo and the first visible
     // control, so the capybara never walks over either. Without a top bar it uses the whole width.
     let lo = 0, hi = Math.max(0, vw - CAPY_W);
     const brand = document.querySelector('.topbar .brand');
     const first = [...document.querySelectorAll('.topbar nav > *')].find((n) => n.offsetParent !== null);
     if (brand && first) {
-      const a = brand.getBoundingClientRect().right + 8;
-      const b = first.getBoundingClientRect().left - 8 - CAPY_W;
+      const a = brand.getBoundingClientRect().right + 4;
+      const b = first.getBoundingClientRect().left - 4 - CAPY_W;
       if (b - a >= 24) { lo = a; hi = b; }
     }
-    const x = lo + p * (hi - lo);
-    root.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
-    root.classList.toggle('is-left', x + CAPY_W + 160 > vw);
-    const dy = y - s.y;
-    s.y = y;
-    if (dy) {
-      s.back = dy < 0;
-      s.spd = s.spd * 0.5 + Math.abs(dy) * 0.5;
-      s.idle = 0;
-      if (!still) { s.onsen = false; setPose(s.spd > 26 ? 'run' : 'walk'); }
+    s.tx = lo + p * (hi - lo);
+    if (s.x == null || still) {
+      s.x = s.tx;
+      root.style.transform = `translate3d(${s.x.toFixed(1)}px, 0, 0)`;
     }
     const atEnd = p >= 0.995;
     if (atEnd !== s.end) {
       s.end = atEnd;
-      if (!dy) settle();
+      if (still) {
+        s.onsen = atEnd;
+        s.water = atEnd ? 15 : H;
+        render();
+      } else if (!atEnd && s.onsen) { s.onsen = false; s.shake = 0.9; speak('brrr', 900); }
     }
-    render();
     kick();
   };
 
+  // Scrolling has stopped: soak at the bottom of the page, otherwise stand (the loaf comes later).
   const settle = () => {
     if (s.end) {
-      if (!s.onsen && !still) {
-        say.textContent = 'ahh…';
-        say.classList.add('is-on');
-        later('sayOff', () => say.classList.remove('is-on'), 1600);
-      }
+      if (!s.onsen && !still) speak('ahh…', 1600);
       s.onsen = true;
+      s.lowTo = 1;
       s.back = false;
-      setPose('loaf');
     } else {
-      s.onsen = false;
-      setPose('stand');
+      s.lowTo = 0;
     }
-    render();
     kick();
   };
 
@@ -436,27 +635,43 @@ function mount(still) {
   };
 
   const onScroll = () => {
+    const y = scrollY;
+    const dy = y - s.y;
+    s.y = y;
     schedule();
-    if (still) return;
-    later('stand', settle, 450);
-    later('loaf', () => { if (!s.end) setPose('loaf'); }, 2400);
+    if (still || !dy) return;
+    const now = s.t;
+    const gap = clamp(performance.now() / 1000 - (s.lastWall || 0), 0.016, 0.1);
+    s.lastWall = performance.now() / 1000;
+    s.scrollV = Math.max(s.scrollV * 0.6, Math.abs(dy) / gap);
+    s.lastScroll = now;
+    if (s.asleep) wake('scroll');
+    // Browsers ease a big scroll in, so judge "fast" over the first moments after waking.
+    if (s.t - (s.wokeAt ?? -9) < 0.3 && s.scrollV > 1800) {
+      s.wokeAt = -9;
+      s.startle = 0.5;
+      emit('bang', sx(26), 4, { vy: -2, life: 0.8 });
+    }
+    s.idle = 0;
+    s.act = null;
+    s.lowTo = 0;
+    later('stand', () => settle(), 450);
+    later('loaf', () => { if (!s.end) { s.lowTo = 1; kick(); } }, 2400);
+    kick();
   };
 
   const squeak = () => {
-    wake();
-    say.textContent = Math.random() < 1 / 8 ? 'fetch?' : SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
-    say.classList.add('is-on');
+    wake('click');
+    speak(Math.random() < 1 / 8 ? 'fetch?' : SAYINGS[Math.floor(Math.random() * SAYINGS.length)]);
     later('dispatch', () => document.dispatchEvent(new CustomEvent('fetch:open')), 320);
-    later('sayOff', () => say.classList.remove('is-on'), 1100);
     if (still) return;
-    s.squeaking = true;
-    later('squeakOff', () => { s.squeaking = false; render(); }, 380);
-    s.hopV = 26;
-    s.hop = Math.max(s.hop, 0.01);
-    const hx = sx(s.back ? 16 : 6);
-    emit('heart', hx, resting() ? 9 : 6, { vx: s.back ? 2 : -2, vy: -5, life: 0.9 });
-    if (s.bird && s.bird.phase === 'perch') { s.bird.stay = 0; }
-    render();
+    s.squeaking = 0.38;
+    s.hopV = 19;
+    s.fruitDy = Math.max(s.fruitDy, 0.01);
+    s.fruitV += rand(-3, 3);
+    emit('heart', sx(s.back ? 18 : 4), 4 + s.low * 3, { vx: s.back ? 2 : -2, vy: -5, life: 0.9 });
+    if (s.bird && s.bird.phase === 'perch') s.bird.stay = 0;
+    if (s.fly) s.fly.phase = 'out';
     kick();
   };
 
@@ -472,7 +687,7 @@ function mount(still) {
     if (next === s.fruit) return;
     s.fruit = next;
     root.style.setProperty('--capy-accent', next);
-    render();
+    if (!s.raf) render();
   };
 
   if ('IntersectionObserver' in window) {
@@ -489,27 +704,30 @@ function mount(still) {
   }
 
   btn.addEventListener('click', squeak);
-  btn.addEventListener('pointerenter', () => { s.hover = true; wake(); render(); });
-  btn.addEventListener('pointerleave', () => { s.hover = false; render(); });
+  btn.addEventListener('pointerenter', () => { s.hover = true; wake('hover'); });
+  btn.addEventListener('pointerleave', () => { s.hover = false; kick(); });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      ['anim', 'stand', 'loaf'].forEach(stop);
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
       return;
     }
     s.y = scrollY;
     place();
-    settle();
+    kick();
   });
 
   place();
   if (still) {
-    s.pose = 'loaf';
+    // Reduced motion: one still frame, a loaf (or a soak at the bottom of the page).
+    s.low = s.lowTo = 1;
     s.onsen = s.end;
+    s.water = s.end ? 15 : H;
     render();
     return;
   }
   settle();
-  later('loaf', () => { if (!s.end) setPose('loaf'); }, 2400);
+  later('loaf', () => { if (!s.end) { s.lowTo = 1; kick(); } }, 2400);
 }
