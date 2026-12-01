@@ -22,6 +22,8 @@ GitHub Actions rebuilds and deploys the site:
 - early every morning (Sydney time), so the stats stay current
 - whenever you press **Run workflow** on the Actions tab
 
+The build also stamps every CSS and JS file with a content hash (`?v=…`) and adds an import map, so the modules that `main.js` loads are versioned too. A file that hasn't changed keeps its hash and stays cached, and a changed file gets a new one. That way a deploy never mixes new HTML with stale scripts.
+
 **New repos show up by themselves.** Any public repo that isn't in `projects.json` appears in a *Lab* chapter with its GitHub description and a generated constellation. To give it a proper plate, add an entry to `projects.json`.
 
 > GitHub pauses scheduled workflows in a public repo after 60 days with no commits. If the daily rebuild stops, push any change (or run the workflow by hand) to restart it.
