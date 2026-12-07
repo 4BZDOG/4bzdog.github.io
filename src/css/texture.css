@@ -17,7 +17,7 @@ body::after { display: none; }
 
 .fx-grain {
   position: fixed;
-  inset: -50%;
+  inset: -160px;
   /* Behind the content, above the page background: it textures the backdrop, never the text. */
   z-index: -1;
   pointer-events: none;
@@ -28,25 +28,24 @@ body::after { display: none; }
 }
 @keyframes fx-grain {
   0%   { transform: translate3d(0, 0, 0); }
-  10%  { transform: translate3d(-5%, -9%, 0); }
-  20%  { transform: translate3d(-12%, 4%, 0); }
-  30%  { transform: translate3d(7%, -14%, 0); }
-  40%  { transform: translate3d(-5%, 15%, 0); }
-  50%  { transform: translate3d(-12%, 8%, 0); }
-  60%  { transform: translate3d(14%, 0, 0); }
-  70%  { transform: translate3d(0, 11%, 0); }
-  80%  { transform: translate3d(3%, 15%, 0); }
-  90%  { transform: translate3d(-10%, 6%, 0); }
+  10%  { transform: translate3d(-40px, -72px, 0); }
+  20%  { transform: translate3d(-96px, 32px, 0); }
+  30%  { transform: translate3d(56px, -112px, 0); }
+  40%  { transform: translate3d(-40px, 120px, 0); }
+  50%  { transform: translate3d(-96px, 64px, 0); }
+  60%  { transform: translate3d(112px, 0, 0); }
+  70%  { transform: translate3d(0, 88px, 0); }
+  80%  { transform: translate3d(24px, 120px, 0); }
+  90%  { transform: translate3d(-80px, 48px, 0); }
 }
 
 /* ------------------------------------------------------------------ frosted glass */
 
-.hud, .tier, .bundle, .lanes, .toybox-stage {
+.hud, .tier, .bundle, .toybox-stage {
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
 }
-.lanes { box-shadow: none; }
 
 /* ------------------------------------------------------------------ plate overlay: scanlines, grain and a sweep */
 

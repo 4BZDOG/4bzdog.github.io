@@ -60,7 +60,7 @@
   padding: 4px 8px 4px 18px;
   border-bottom: 1px solid var(--line);
 }
-.nv-head:focus-within { box-shadow: inset 0 -1px 0 var(--text); }
+.nv-head:focus-within { box-shadow: inset 0 -2px 0 var(--accent, var(--text)); }
 .nv-glyph {
   flex: none;
   font: 500 14px/1 var(--mono);
