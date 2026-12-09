@@ -63,7 +63,7 @@
 .nv-head:focus-within { box-shadow: inset 0 -2px 0 var(--accent, var(--text)); }
 .nv-glyph {
   flex: none;
-  font: 500 14px/1 var(--mono);
+  font: 500 var(--text-sm)/1 var(--sans);
   color: var(--dim);
 }
 .nv-head:focus-within .nv-glyph { color: var(--text); }
@@ -75,7 +75,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 400 20px/1 var(--serif);
+  font: 400 var(--text-lead)/1 var(--serif);
   font-variation-settings: 'opsz' 36;
   -webkit-appearance: none;
   appearance: none;
@@ -91,8 +91,8 @@
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
@@ -108,8 +108,8 @@
 
 .nv-group {
   padding: 14px 12px 6px;
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   color: var(--dim);
 }
 .nv-group:first-child { padding-top: 8px; }
@@ -146,7 +146,7 @@
 .nv-opt[data-place]::before { background: var(--text); }
 
 .nv-opt-num {
-  font: 500 13px/1 var(--mono);
+  font: 500 var(--text-sm)/1 var(--sans);
   letter-spacing: 0.08em;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
@@ -166,12 +166,12 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: 400 19px/1.2 var(--serif);
+  font: 400 var(--text-lead)/1.2 var(--serif);
   font-variation-settings: 'opsz' 36;
 }
 .nv-opt-kind {
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -181,7 +181,7 @@
   margin: 0;
   padding: 28px 18px 32px;
   text-align: center;
-  font: italic 400 18px/1.4 var(--serif);
+  font: italic 400 var(--text-body)/1.4 var(--serif);
   color: var(--muted);
 }
 .nv-empty[hidden] { display: none; }
@@ -189,8 +189,8 @@
 .nv-foot {
   padding: 10px 16px;
   border-top: 1px solid var(--line);
-  font: 500 13px/1.4 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1.4 var(--sans);
+  letter-spacing: 0;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -274,13 +274,13 @@
   transform: translate(0, -50%);
 }
 .nv-tick-title {
-  font: 400 16px/1 var(--serif);
+  font: 400 var(--text-body)/1 var(--serif);
   font-variation-settings: 'opsz' 24;
   color: var(--text);
 }
 .nv-tick-kind {
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   color: var(--dim);
 }
 
@@ -333,7 +333,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  font: 400 20px/1 var(--mono);
+  font: 400 20px/1 var(--sans);
   cursor: pointer;
   transition: color 0.2s, background-color 0.2s;
 }
@@ -358,8 +358,8 @@
 }
 .nv-pill-num {
   flex: none;
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   color: var(--dim);
 }
 .nv-pill-title {
@@ -367,7 +367,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: 400 16px/1 var(--serif);
+  font: 400 var(--text-body)/1 var(--serif);
   font-variation-settings: 'opsz' 24;
   color: var(--text);
 }
@@ -383,8 +383,8 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-sm)/1 var(--sans);
+  letter-spacing: 0;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
@@ -452,7 +452,6 @@
     background: var(--line-2);
   }
   .nv-head { padding-left: 16px; }
-  .nv-input { font-size: 18px; }
   .nv-opt { padding: 12px; }
   .nv-opt-kind { display: none; }
   .nv-foot { display: none; }
