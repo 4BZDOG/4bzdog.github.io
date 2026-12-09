@@ -45,7 +45,7 @@
   padding: 0 14px 0 12px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(var(--fg-rgb), 0.02);
+  background: rgba(255, 255, 255, 0.02);
   color: var(--text);
   font: 500 var(--text-sm)/1 var(--sans);
   letter-spacing: 0;
@@ -53,7 +53,7 @@
   transition: transform 0.25s var(--ease), border-color 0.25s, color 0.25s, background-color 0.25s;
 }
 .toybox-btn .i { width: 15px; height: 15px; transition: transform 0.35s var(--ease); }
-.toybox-btn:hover { border-color: rgba(var(--fg-rgb), 0.4); background: rgba(var(--fg-rgb), 0.05); }
+.toybox-btn:hover { border-color: rgba(236, 230, 216, 0.4); background: rgba(255, 255, 255, 0.05); }
 .toybox-btn:active { transform: translateY(1px); }
 .toybox-shake:hover .i { animation: toybox-wiggle 0.4s var(--ease); }
 .toybox-reset:hover .i { transform: rotate(-200deg); }
@@ -70,12 +70,12 @@
   border-radius: var(--radius);
   overflow: hidden;
   background:
-    radial-gradient(80% 60% at 50% 100%, rgba(236, 230, 216, 0.05), transparent 70%),
+    radial-gradient(80% 60% at 50% 100%, rgba(143, 130, 255, 0.07), transparent 70%),
     linear-gradient(rgba(236, 230, 216, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(90deg, rgba(236, 230, 216, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(rgba(236, 230, 216, 0.05) 1px, transparent 1px) 0 0 / 120px 120px,
     linear-gradient(90deg, rgba(236, 230, 216, 0.05) 1px, transparent 1px) 0 0 / 120px 120px,
-    var(--stage);
+    var(--bg-2);
   /* Vertical swipes always scroll the page; see the note at the top of toybox.js. */
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
