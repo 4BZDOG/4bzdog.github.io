@@ -323,12 +323,31 @@ kbd {
 /* ------------------------------------------------------------------ exhibits */
 
 .exhibit {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   gap: clamp(28px, 5vw, 72px);
   align-items: center;
-  padding: clamp(32px, 5vw, 56px) 0;
-  border-top: 1px solid var(--line);
+  margin: clamp(28px, 4vw, 48px) 0;
+  padding: clamp(24px, 4vw, 56px);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 46%),
+    var(--bg-2);
+  box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+/* A coloured rail along the top edge marks where each project starts and ends. */
+.exhibit::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: clamp(24px, 4vw, 56px);
+  width: 64px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+  box-shadow: 0 0 16px var(--accent);
 }
 .exhibit:nth-of-type(even) .plate { order: 2; }
 
@@ -959,7 +978,7 @@ kbd {
 /* ------------------------------------------------------------------ responsive */
 
 @media (max-width: 960px) {
-  .exhibit { grid-template-columns: 1fr; }
+  .exhibit { grid-template-columns: 1fr; padding: 20px; }
   .exhibit:nth-of-type(even) .plate { order: 0; }
   .about-grid { grid-template-columns: 1fr; }
 }
