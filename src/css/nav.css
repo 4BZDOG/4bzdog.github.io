@@ -91,9 +91,8 @@
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
@@ -109,9 +108,8 @@
 
 .nv-group {
   padding: 14px 12px 6px;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--dim);
 }
 .nv-group:first-child { padding-top: 8px; }
@@ -148,7 +146,7 @@
 .nv-opt[data-place]::before { background: var(--text); }
 
 .nv-opt-num {
-  font: 500 11px/1 var(--mono);
+  font: 500 13px/1 var(--mono);
   letter-spacing: 0.08em;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
@@ -172,9 +170,8 @@
   font-variation-settings: 'opsz' 36;
 }
 .nv-opt-kind {
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -192,9 +189,8 @@
 .nv-foot {
   padding: 10px 16px;
   border-top: 1px solid var(--line);
-  font: 500 10px/1.4 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 13px/1.4 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -283,9 +279,8 @@
   color: var(--text);
 }
 .nv-tick-kind {
-  font: 500 9px/1 var(--mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--dim);
 }
 
@@ -363,8 +358,8 @@
 }
 .nv-pill-num {
   flex: none;
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.12em;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--dim);
 }
 .nv-pill-title {
@@ -388,14 +383,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
 .nv-pill-fetch:hover { border-color: color-mix(in srgb, var(--accent, var(--text)) 60%, transparent); background: rgba(255, 255, 255, 0.06); }
-.nv-pill-fetch kbd { font-size: 9px; padding: 2px 5px 3px; }
+.nv-pill-fetch kbd { font-size: 13px; padding: 2px 5px 3px; }
 
 /* Round Fetch button for small screens when no project is in view. */
 .nv-fab {
