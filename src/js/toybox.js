@@ -185,7 +185,7 @@ export default async function toybox({ reduced }) {
     await Promise.race([
       Promise.all([
         document.fonts.load('400 20px "Fraunces"'),
-        document.fonts.load('500 10px "JetBrains Mono"'),
+        document.fonts.load('500 12px "Instrument Sans"'),
       ]).then(() => document.fonts.ready),
       new Promise((r) => setTimeout(r, 2500)),
     ]);
@@ -204,11 +204,11 @@ export default async function toybox({ reduced }) {
     for (const b of bodies) {
       let k = s;
       for (let tries = 0; tries < 4; tries++) {
-        const ts = Math.max(12, 19 * k), ks = Math.max(8, 9.5 * k);
+        const ts = Math.max(12, 19 * k), ks = Math.max(11, 12 * k);
         ctx.font = `400 ${ts}px Fraunces, Georgia, serif`;
         const tw = ctx.measureText(b.item.title).width;
-        ctx.font = `500 ${ks}px "JetBrains Mono", ui-monospace, monospace`;
-        const kw = ctx.measureText(b.item.kind.toUpperCase()).width * 1.12;
+        ctx.font = `500 ${ks}px "Instrument Sans", system-ui, sans-serif`;
+        const kw = ctx.measureText(b.item.kind).width;
         const pad = 14 * k;
         const w = pad * 2 + 10 * k + 12 * k + Math.max(tw, kw) + 14 * k + 14 * k;
         const h = pad * 1.7 + ts * 1.15 + 4 * k + ks;
@@ -265,9 +265,8 @@ export default async function toybox({ reduced }) {
     g.font = `400 ${ts}px Fraunces, Georgia, serif`;
     g.fillText(b.item.title, tx, top);
     g.fillStyle = hot ? rgba(accent, 1) : '#8d8b98';
-    g.font = `500 ${ks}px "JetBrains Mono", ui-monospace, monospace`;
-    if ('letterSpacing' in g) g.letterSpacing = `${(ks * 0.12).toFixed(2)}px`;
-    g.fillText(b.item.kind.toUpperCase(), tx, top + ts * 1.15 + 4 * k);
+    g.font = `500 ${ks}px "Instrument Sans", system-ui, sans-serif`;
+    g.fillText(b.item.kind, tx, top + ts * 1.15 + 4 * k);
     // Group mark: play is a triangle, work a square, anything else a ring.
     const ix = w - pad - 7 * k, iy = h / 2, q = 5.5 * k;
     g.strokeStyle = rgba(accent, hot ? 1 : 0.7); g.lineWidth = 1.4 * k; g.lineJoin = 'round';
