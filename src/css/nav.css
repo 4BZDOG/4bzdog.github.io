@@ -24,7 +24,7 @@
 .nv-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(5, 6, 10, 0.62);
+  background: rgba(20, 20, 22, 0.28);
   -webkit-backdrop-filter: blur(6px) saturate(1.1);
   backdrop-filter: blur(6px) saturate(1.1);
 }
@@ -43,7 +43,7 @@
   border: 1px solid var(--line-2);
   border-radius: 16px;
   background: color-mix(in srgb, var(--panel) 96%, transparent);
-  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(236, 230, 216, 0.04);
+  box-shadow: 0 30px 80px -24px rgba(20, 20, 22, 0.35), inset 0 1px 0 rgba(var(--fg-rgb), 0.04);
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
@@ -96,7 +96,7 @@
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
-.nv-close:hover { color: var(--text); border-color: var(--dim); background: rgba(255, 255, 255, 0.04); }
+.nv-close:hover { color: var(--text); border-color: var(--dim); background: rgba(var(--fg-rgb), 0.04); }
 
 .nv-list {
   flex: 1 1 auto;
@@ -142,7 +142,7 @@
   background: color-mix(in srgb, var(--accent, var(--text)) 12%, transparent);
 }
 .nv-opt.is-active::before { opacity: 1; }
-.nv-opt[data-place].is-active { background: rgba(236, 230, 216, 0.06); }
+.nv-opt[data-place].is-active { background: rgba(var(--fg-rgb), 0.06); }
 .nv-opt[data-place]::before { background: var(--text); }
 
 .nv-opt-num {
@@ -261,7 +261,7 @@
   border: 1px solid var(--line-2);
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel) 92%, transparent);
-  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 12px 30px -14px rgba(20, 20, 22, 0.28);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -304,7 +304,7 @@
   background: color-mix(in srgb, var(--panel) 85%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 16px 40px -18px rgba(20, 20, 22, 0.28);
   visibility: hidden;
   opacity: 0;
   transform: translateY(12px);
@@ -337,7 +337,7 @@
   cursor: pointer;
   transition: color 0.2s, background-color 0.2s;
 }
-.nv-pill-step:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.nv-pill-step:hover:not(:disabled) { color: var(--text); background: rgba(var(--fg-rgb), 0.06); }
 .nv-pill-step:disabled { opacity: 0.3; cursor: default; }
 
 .nv-pill-now {
@@ -381,14 +381,14 @@
   padding: 0 8px 0 14px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--fg-rgb), 0.03);
   color: var(--text);
   font: 500 var(--text-sm)/1 var(--sans);
   letter-spacing: 0;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
-.nv-pill-fetch:hover { border-color: color-mix(in srgb, var(--accent, var(--text)) 60%, transparent); background: rgba(255, 255, 255, 0.06); }
+.nv-pill-fetch:hover { border-color: color-mix(in srgb, var(--accent, var(--text)) 60%, transparent); background: rgba(var(--fg-rgb), 0.06); }
 .nv-pill-fetch kbd { font-size: 13px; padding: 2px 5px 3px; }
 
 /* Round Fetch button for small screens when no project is in view. */
@@ -407,7 +407,7 @@
   background: color-mix(in srgb, var(--panel) 90%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 14px 34px -14px rgba(20, 20, 22, 0.28);
   color: var(--text);
   cursor: pointer;
   opacity: 0;
