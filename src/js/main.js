@@ -320,26 +320,6 @@ function initTopbar() {
   }
 }
 
-function initCountUp() {
-  if (reduced) return;
-  for (const dd of document.querySelectorAll('.hud dd')) {
-    const raw = dd.dataset.count || '';
-    if (!/^[\d,]+$/.test(raw)) continue;
-    const target = Number(raw.replace(/,/g, ''));
-    const width = raw.length;
-    const padded = /^0\d/.test(raw);
-    const t0 = performance.now();
-    const dur = 1400;
-    const tick = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      const v = Math.round(target * (1 - (1 - t) ** 3));
-      dd.textContent = padded ? String(v).padStart(width, '0') : v.toLocaleString('en-AU');
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-}
-
 // Optional layers: if one fails to load, the page still works.
 import('./motion.js').then((m) => m.default({ reduced })).catch((e) => console.warn('motion layer unavailable', e));
 import('./texture.js').then((m) => m.default({ reduced })).catch((e) => console.warn('texture layer unavailable', e));
@@ -351,5 +331,4 @@ initReveal();
 initTopbar();
 initTilt();
 initScenes();
-initCountUp();
 initHero();

@@ -53,7 +53,7 @@
       <div class="hero-label">
         <span>David Forbes · Catalogue of works</span>
         <span class="hero-label-mid" aria-hidden="true"></span>
-        <span>Vol. @@YEAR@@ · @@WORK_COUNT@@ entries</span>
+        <span><!-- @HERO_STATS --></span>
       </div>
 
       <h1 id="hero-h" class="hero-stage" data-accents="@@ACCENTS@@">
@@ -63,9 +63,6 @@
 
       <div class="hero-foot">
         <p class="lead">I’m David Forbes, and I make games, tools and study guides for the classroom. <em>Some are for fun. Some are for real.</em> All of them run in your browser.</p>
-        <dl class="hud">
-          <!-- @HERO_STATS -->
-        </dl>
       </div>
       <p class="hero-hint" aria-hidden="true"><kbd>Move</kbd> to disturb the letters <span class="sep">·</span> <kbd>Click</kbd> to scatter them <span class="sep">·</span> <kbd>/</kbd> to fetch a project</p>
     </section>
@@ -76,7 +73,6 @@
 
     <section class="catalogue" id="catalogue" aria-labelledby="cat-h">
       <div class="catalogue-head">
-        <p class="label">Index</p>
         <h2 id="cat-h">@@WORK_COUNT_WORD@@ works, <em>@@MOOD_COUNT_WORD@@ moods.</em></h2>
         <p class="catalogue-hint">Pick one, or press <kbd>/</kbd> and let the capybara fetch it.</p>
       </div>
@@ -87,7 +83,6 @@
 
     <section class="toybox" id="toybox" aria-labelledby="toybox-h">
       <div class="toybox-head" data-reveal>
-        <p class="label">Toybox</p>
         <h2 id="toybox-h">Pick one up. <em>Throw it.</em></h2>
         <p class="toybox-hint">Every project is a block. Drag them, fling them, then click one to jump to its plate.</p>
       </div>
@@ -100,9 +95,8 @@
 
     <section class="log" id="log" aria-labelledby="log-h">
       <header class="chapter-head" data-reveal>
-        <p class="label">Build log · rebuilt from GitHub on @@BUILD_DATE@@</p>
         <h2 id="log-h">A year <em>in commits.</em></h2>
-        <p class="chapter-blurb">Each bar runs from a project's first commit to its latest push. The brighter the bar, the more commits went into it.</p>
+        <p class="chapter-blurb">Each bar runs from a project's first commit to its latest push. The brighter the bar, the more commits went into it. Rebuilt from GitHub on @@BUILD_DATE@@.</p>
       </header>
       <!-- @TIMELINE -->
     </section>
@@ -110,7 +104,6 @@
     <section class="about" id="about" aria-labelledby="about-h">
       <div class="about-grid" data-reveal>
         <div>
-          <p class="label">About</p>
           <h2 id="about-h">Every project started as <em>a problem in a real classroom.</em></h2>
         </div>
         <div class="about-body">
