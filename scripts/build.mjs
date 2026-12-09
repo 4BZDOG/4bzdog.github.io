@@ -205,15 +205,10 @@ function renderHeroStats(projects) {
   const commits = withStats.reduce((n, p) => n + (p.stats.commits || 0), 0);
   const first = withStats.map((p) => p.stats.created).sort()[0];
   const live = projects.filter((p) => !p.url.startsWith('https://github.com/')).length;
-  const cells = [
-    ['Works', pad2(projects.length)],
-    ['Commits', num(commits)],
-    ['Live', pad2(live)],
-    ['Since', first ? monthYear(first) : '—'],
-  ];
-  return cells
-    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd data-count="${esc(v)}">${esc(v)}</dd></div>`)
-    .join('\n');
+  const since = first ? ` since ${monthYear(first)}` : '';
+  return [`${projects.length} works`, `${live} live`, `${num(commits)} commits${since}`]
+    .map((t) => `<span class="nw">${esc(t)}</span>`)
+    .join(' · ');
 }
 
 function renderIndex(projects) {
@@ -334,7 +329,6 @@ function renderChapters(projects) {
       return `
   <section class="chapter" id="${key}" aria-labelledby="${key}-h">
     <header class="chapter-head" data-reveal>
-      <p class="label">Chapter ${esc(g.numeral)} · ${list.length} ${list.length === 1 ? 'work' : 'works'}</p>
       <h2 id="${key}-h">${esc(g.title)} <em>— ${esc(g.subtitle)}.</em></h2>
       <p class="chapter-blurb">${esc(g.blurb)}</p>
     </header>
