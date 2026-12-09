@@ -243,28 +243,27 @@ function renderIndex(projects) {
 function renderPager(p, all) {
   const i = all.indexOf(p);
   const link = (q, dir) => q
-    ? `<a class="pager-${dir}" href="#p-${esc(q.repo)}" style="--accent:${esc(q.accent)}"><small>${dir === 'prev' ? 'Previous' : 'Next'} · Plate ${q.numeral}</small><span>${esc(q.title)}</span></a>`
+    ? `<a class="pager-${dir}" href="#p-${esc(q.repo)}" style="--accent:${esc(q.accent)}"><small>${dir === 'prev' ? 'Previous' : 'Next'}</small><span>${esc(q.title)}</span></a>`
     : `<a class="pager-${dir} pager-end" href="${dir === 'prev' ? '#catalogue' : '#log'}"><small>${dir === 'prev' ? 'Back to' : 'On to'}</small><span>${dir === 'prev' ? 'The index' : 'The build log'}</span></a>`;
   return `<nav class="pager" aria-label="Projects either side of ${esc(p.title)}">${link(all[i - 1], 'prev')}${link(all[i + 1], 'next')}</nav>`;
 }
 
 function renderExhibit(p, all) {
   const s = p.stats;
-  const meta = s
-    ? `<dl class="meta">
-          <div><dt>Commits</dt><dd>${num(s.commits)}</dd></div>
-          <div><dt>Started</dt><dd>${monthYear(s.created)}</dd></div>
-          <div><dt>Last push</dt><dd>${dayMonthYear(s.pushed)}</dd></div>
-        </dl>`
-    : '';
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const meta = `<dl class="meta">
+          ${row('Type', esc(p.kind))}
+          ${p.subject ? row('Subject', esc(p.subject)) : ''}
+          ${s ? row('Commits', num(s.commits)) + row('Started', monthYear(s.created)) + row('Last push', dayMonthYear(s.pushed)) : ''}
+          ${p.stack.length ? `<div class="meta-wide"><dt>Built with</dt><dd>${p.stack.map(esc).join(', ')}</dd></div>` : ''}
+        </dl>`;
   const features = p.features.length
     ? `<ul class="features">${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
     : '';
-  const stack = p.stack.length ? `<ul class="stack" aria-label="Built with">${p.stack.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
   const pricing = renderPricing(p.pricing);
   const desc = p.description ? `<p class="desc">${esc(p.description)}</p>` : '';
   const sourceBtn = p.url !== p.source
-    ? `<a class="btn ghost" href="${esc(p.source)}">${GITHUB}<span>Source</span></a>`
+    ? `<a class="source-link" href="${esc(p.source)}">${GITHUB}<span>View the source</span></a>`
     : '';
 
   return `
@@ -277,18 +276,16 @@ function renderExhibit(p, all) {
         <figcaption><span>Fig. ${p.index}</span> ${esc(p.caption)}</figcaption>
       </figure>
       <div class="exhibit-body">
-        <p class="kicker"><span class="plate-no">Plate ${p.numeral}</span><span>${esc(p.kind)}</span><span>${esc(p.subject)}</span></p>
         <h3>${esc(p.title)}</h3>
         <p class="tagline">${esc(p.tagline)}</p>
         ${desc}
         ${features}
-        ${stack}
-        ${meta}
         ${pricing}
         <div class="actions">
           <a class="btn primary" href="${esc(p.url)}"><span>${esc(p.cta)}</span>${ARROW}</a>
           ${sourceBtn}
         </div>
+        ${meta}
       </div>
       ${renderPager(p, all)}
     </article>`;
@@ -296,7 +293,7 @@ function renderExhibit(p, all) {
 
 function renderPricing(pr) {
   if (!pr) return '';
-  if (pr.model === 'free') return `<p class="price-free"><span>Free</span> ${esc(pr.note)}</p>`;
+  if (pr.model === 'free') return `<p class="price-free">${/^free\b/i.test(pr.note) ? esc(pr.note) : `<strong>Free.</strong> ${esc(pr.note)}`}</p>`;
   const tiers = pr.tiers
     .map((t) => `
           <li class="tier${t.highlight ? ' best' : ''}">
@@ -314,7 +311,6 @@ function renderBundle() {
   if (!b) return '';
   return `
     <aside class="bundle" data-reveal>
-      <p class="label">Bundle</p>
       <p class="bundle-title">${esc(b.title)}</p>
       <p class="bundle-blurb">${esc(b.blurb)}</p>
       <p class="bundle-price">${esc(b.price)}<small> ${esc(b.period)} · ${esc(b.alt)}</small></p>
