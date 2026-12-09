@@ -14,7 +14,7 @@ src/                   the page: HTML template, CSS, JS, one scene module per pr
 .github/workflows/     builds and deploys to GitHub Pages
 ```
 
-The build is plain Node (20+) with no dependencies. It pulls each repo's commit count, start date and last push from the GitHub API and writes them into the page, so the page never goes stale by hand.
+The build is plain Node (20+) with no dependencies. It pulls each repo's commit count, start date and last push from the GitHub API and writes them into the page, so the page never goes stale by hand. It also writes `robots.txt` and `sitemap.xml` to `dist/`.
 
 GitHub Actions rebuilds and deploys the site:
 
