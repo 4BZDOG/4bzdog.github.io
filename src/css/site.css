@@ -180,8 +180,8 @@ kbd {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  font: 600 13px/1 var(--mono);
-  letter-spacing: 0.2em;
+  font: 700 16px/1 var(--mono);
+  letter-spacing: 0.12em;
 }
 .brand svg { width: 28px; height: 28px; color: var(--text); }
 .topbar nav { display: flex; align-items: center; gap: 4px; }

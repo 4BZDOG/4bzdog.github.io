@@ -245,7 +245,7 @@ function renderPager(p, all) {
   const link = (q, dir) => q
     ? `<a class="pager-${dir}" href="#p-${esc(q.repo)}" style="--accent:${esc(q.accent)}"><small>${dir === 'prev' ? 'Previous' : 'Next'} · Plate ${q.numeral}</small><span>${esc(q.title)}</span></a>`
     : `<a class="pager-${dir} pager-end" href="${dir === 'prev' ? '#catalogue' : '#log'}"><small>${dir === 'prev' ? 'Back to' : 'On to'}</small><span>${dir === 'prev' ? 'The index' : 'The build log'}</span></a>`;
-  return `<nav class="pager" aria-label="Neighbouring projects">${link(all[i - 1], 'prev')}${link(all[i + 1], 'next')}</nav>`;
+  return `<nav class="pager" aria-label="Projects either side of ${esc(p.title)}">${link(all[i - 1], 'prev')}${link(all[i + 1], 'next')}</nav>`;
 }
 
 function renderExhibit(p, all) {
