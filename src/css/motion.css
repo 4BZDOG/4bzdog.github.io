@@ -32,7 +32,7 @@
 
 /* Sits at z-index -1: above the atmosphere (-2), beneath every section. */
 .mo-glow {
-  --mo-glow: #ece6d8;
+  --mo-glow: #141416;
   position: fixed;
   left: 0;
   top: 0;
