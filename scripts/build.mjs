@@ -426,6 +426,16 @@ await rm(DIST, { recursive: true, force: true });
 await cp(SRC, DIST, { recursive: true, filter: (f) => path.basename(f) !== 'index.html' || path.dirname(f) !== SRC });
 await writeFile(path.join(DIST, 'index.html'), html);
 
+// ---------------------------------------------------------------- crawler files
+
+// One page, one URL. No lastmod: the build runs every morning, so a date would change even when the page doesn't.
+const SITE_URL = `https://${OWNER.toLowerCase()}.github.io/`;
+await writeFile(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
+await writeFile(
+  path.join(DIST, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${SITE_URL}</loc>\n  </url>\n</urlset>\n`,
+);
+
 // ---------------------------------------------------------------- cache busting
 
 // GitHub Pages caches each file for 10 minutes under the same URL, so after a deploy a browser
