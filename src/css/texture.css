@@ -6,8 +6,6 @@
 
 :root {
   --fx-grain: none;
-  /* The dimmest text sat at 4.4:1; lift it so labels stay readable over the texture. */
-  --dim: #8a8c9f;
 }
 
 /* The old static noise on body::after is replaced by the animated layer below. */

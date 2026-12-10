@@ -6,14 +6,13 @@
   --bg: #0b0b0c;
   --bg-2: #101012;
   --panel: #151517;
-  --panel-2: #1b1b1e;
   --line: rgba(236, 230, 216, 0.08);
   --line-2: rgba(236, 230, 216, 0.15);
   --text: #edebe6;
   --muted: #a9a8a4;
-  --dim: #8d8c88;
+  /* Dimmest text. Lifted to 5.9:1 on --bg so labels stay readable over the texture. */
+  --dim: #8a8c9f;
   --paper: #f4eee0;
-  --ink: #1b1915;
 
   --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -30,6 +29,7 @@
   --radius: 16px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --accent: #ece6d8;
+  --on-accent: #0b0d14;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -134,7 +134,7 @@ a { color: inherit; }
 .btn .i { width: 16px; height: 16px; transition: transform 0.25s var(--ease); }
 .btn.primary {
   background: var(--accent);
-  color: #0b0d14;
+  color: var(--on-accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 10px 30px -12px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 .btn.primary:hover, .btn.primary:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent), 0 16px 40px -12px var(--accent); }
