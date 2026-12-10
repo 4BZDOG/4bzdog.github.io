@@ -36,6 +36,7 @@ The build also stamps every CSS and JS file with a content hash (`?v=…`) and a
 | Chapter titles and blurbs (Play / Work / Lab) | `groups` in `projects.json` |
 | The hero line, About section or footer | `src/index.html` |
 | Look and feel | `src/css/site.css` |
+| The typefaces | `src/css/fonts.css`, with the files in `src/fonts/` (Latin subsets, SIL Open Font License, see `src/fonts/OFL.txt`) |
 | A project's animated plate | `src/js/scenes/<scene>.js` |
 
 To hide a repo from the page completely, add its name to `exclude` in `projects.json`.
