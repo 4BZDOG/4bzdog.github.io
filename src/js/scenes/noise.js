@@ -19,6 +19,8 @@ export default function noise(host, { reduced }) {
   button.className = 'nm-mic';
   button.setAttribute('aria-pressed', 'false');
   button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a2.5 2.5 0 0 0-2.5 2.5v4a2.5 2.5 0 0 0 5 0V4A2.5 2.5 0 0 0 8 1.5Z" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Use my mic</span>';
+  // The plate host is role="img" in the build. A focusable button can't sit inside an img, so this host becomes a group.
+  host.setAttribute('role', 'group');
   host.append(button);
 
   let level = 46, target = 46, burst = 0, nextBurst = 4, time = 0, alertFor = 0;
