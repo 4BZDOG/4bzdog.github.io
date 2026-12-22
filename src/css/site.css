@@ -295,7 +295,7 @@ kbd {
 }
 .ix-num { font: 500 var(--text-sm)/1 var(--sans); color: var(--dim);  }
 .ix-swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); }
-.ix-title { font: 400 var(--text-lead)/1.2 var(--serif); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-title { font: 400 var(--text-lead)/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
 .ix-kind { font: 500 var(--text-sm)/1 var(--sans); color: var(--dim); letter-spacing: 0; white-space: nowrap; }
 .ix-go { color: var(--dim); transition: transform 0.25s var(--ease), color 0.25s; }
 .ix-go .i { width: 16px; height: 16px; }
@@ -899,12 +899,12 @@ kbd {
 .lanes ol { list-style: none; margin: 0; padding: 0; }
 .lanes li, .lane-axis {
   display: grid;
-  grid-template-columns: minmax(120px, 15rem) minmax(0, 1fr) 7.5rem;
+  grid-template-columns: minmax(120px, 18rem) minmax(0, 1fr) 7.5rem;
   gap: 20px;
   align-items: center;
 }
 .lanes li { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.lane-name { font: 400 var(--text-lead)/1.2 var(--serif); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lane-name { font: 400 var(--text-lead)/1.2 var(--serif); text-decoration: none; text-wrap: balance; }
 .lane-name:hover { color: var(--accent); }
 .lane-track {
   position: relative;
@@ -1044,14 +1044,13 @@ kbd {
 .ix-tag {
   font: 400 var(--text-sm)/1.35 var(--sans);
   color: var(--dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
   transition: color 0.25s;
 }
 .ix-group a:hover .ix-tag, .ix-group a:focus-visible .ix-tag { color: var(--muted); }
 
 .chapter-head h2, .about h2, .toybox-head h2 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
 .chapter-head h2 { font-size: var(--text-h2); }
 .chapter-head h2 em { white-space: normal; }
 
