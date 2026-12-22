@@ -242,7 +242,7 @@ kbd {
   color: var(--text);
   transition: opacity 0.6s;
 }
-.hero-canvas { position: absolute; inset: -40px calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); height: calc(100% + 80px); }
+.hero-canvas { position: absolute; inset: -40px calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); height: calc(100% + 80px); max-width: none; }
 .hero-stage.is-live .hero-word { opacity: 0; }
 
 .hero-foot {
