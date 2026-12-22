@@ -277,25 +277,47 @@ export default function cluck(host, { reduced, accent, seed }) {
   }
   function onLeave() { ptr.x = null; ptr.y = null; }
 
+  // The mouse and the keyboard share these, so both do exactly the same thing.
+  function callLift(floor) {
+    // Floor 1 is the bottom of the tower, floor 30 the top.
+    elev.target = clamp(floor, 1, FLOORS);
+    if (reduced) {
+      elev.f = elev.target; elev.label = elev.target; elev.target = null; elev.ding = 1.8;
+    }
+  }
+  function pokeChicken() {
+    coins++;
+    speech = { text: LINES[lineIdx++ % LINES.length], t: 2.6 };
+    pops.push({ x: chick.x + 3, y: chick.y, t: 0, text: '+1' });
+  }
+
   function onClick(e) {
     const p = locate(e);
-    if (overChick(p)) {
-      coins++;
-      speech = { text: LINES[lineIdx++ % LINES.length], t: 2.6 };
-      pops.push({ x: chick.x + 3, y: chick.y, t: 0, text: '+1' });
-    } else if (inTower(p)) {
-      // Floor 1 is the bottom of the tower, floor 30 the top.
-      elev.target = clamp(Math.round((GROUND - p.y) / FLOOR_H + 0.5), 1, FLOORS);
-      if (reduced) {
-        elev.f = elev.target; elev.label = elev.target; elev.target = null; elev.ding = 1.8;
-      }
-    }
+    if (overChick(p)) pokeChicken();
+    else if (inTower(p)) callLift(Math.round((GROUND - p.y) / FLOOR_H + 0.5));
     if (!loop.running) draw();
   }
+
+  // Up and Down call the lift one floor at a time; Enter or Space pokes the chicken.
+  function onKey(e) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      callLift((elev.target ?? Math.round(elev.f)) + (e.key === 'ArrowUp' ? 1 : -1));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      pokeChicken();
+    } else return;
+    e.preventDefault();
+    if (!loop.running) draw();
+  }
+
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-label', 'Cluckwork valley. Up and Down arrows call the lift one floor at a time. Enter or Space pokes the chicken for a Cluckcoin.');
+  host.setAttribute('role', 'group');
 
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);
+  canvas.addEventListener('keydown', onKey);
 
   const loop = createLoop((dt) => { update(dt); draw(); });
 

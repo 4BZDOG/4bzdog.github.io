@@ -231,6 +231,16 @@ export default function truss(host, { reduced }) {
       ctx.setLineDash([]);
     }
 
+    // Keyboard focus: a ring round the selected joint, shown only for keyboard focus, never for a mouse click.
+    if (kbNode >= 0 && canvas.matches(':focus-visible')) {
+      const n = nodes[kbNode];
+      ctx.beginPath();
+      ctx.arc(n.x * s, n.y * s, Math.max(6, 0.9 * s), 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     drawTruck();
     drawHud();
   }
@@ -325,25 +335,82 @@ export default function truss(host, { reduced }) {
     return best;
   }
 
+  // Touch works like the toybox. The page scrolls vertically (pan-y), and a finger only drags
+  // a joint once it moves mostly sideways or rests on the joint for a moment (a long press).
+  // A mouse grabs straight away.
+  const LONG_PRESS = 230, MOVE_PX = 6;
+  let press = null;                  // a pointer that may still become a joint drag
+  canvas.style.touchAction = 'pan-y';
+
+  const grab = () => {
+    if (!press || press.grabbed) return;
+    press.grabbed = true;
+    clearTimeout(press.timer);
+    drag = { node: press.node, x: press.x, y: press.y };
+    loop.start();
+  };
   canvas.addEventListener('pointerdown', (e) => {
     const [x, y] = toWorld(e);
     const i = nearestNode(x, y, 4.5);
     if (i < 0) return;
-    drag = { node: i, x, y };
-    canvas.setPointerCapture(e.pointerId);
-    loop.start();
+    press = { id: e.pointerId, node: i, x, y, cx: e.clientX, cy: e.clientY, grabbed: false, timer: 0 };
+    if (e.pointerType === 'touch') press.timer = setTimeout(grab, LONG_PRESS);
+    else { canvas.setPointerCapture(e.pointerId); grab(); }
   });
   canvas.addEventListener('pointermove', (e) => {
     const [x, y] = toWorld(e);
-    if (drag) { drag.x = x; drag.y = y; return; }
+    if (press && e.pointerId === press.id) {
+      press.x = x; press.y = y;
+      if (press.grabbed) { drag.x = x; drag.y = y; return; }
+      const dx = e.clientX - press.cx, dy = e.clientY - press.cy;
+      if (Math.hypot(dx, dy) > MOVE_PX) {
+        if (Math.abs(dx) > Math.abs(dy)) grab();
+        else { clearTimeout(press.timer); press = null; } // a vertical swipe is a page scroll
+      }
+      return;
+    }
     hover = nearestMember(x, y, 2.2);
     canvas.style.cursor = nearestNode(x, y, 4.5) >= 0 ? 'grab' : 'default';
     if (!loop.running) draw();
   });
-  const release = () => { drag = null; };
+  const release = () => { clearTimeout(press?.timer); press = null; drag = null; };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('pointerleave', () => { hover = null; });
+  // Once a joint is held, stop the page from scrolling under the finger.
+  canvas.addEventListener('touchmove', (e) => { if (press?.grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+
+  // Keyboard: Enter or Space selects the next joint, and the arrow keys nudge the selected one.
+  // A nudge is a short drag, so the same physics moves the joint.
+  const KB_STEP = 0.8;               // metres per key press
+  let kbNode = -1, kbTimer = 0;
+  const movable = () => nodes.flatMap((n, i) => (n.fixed ? [] : [i]));
+  function onKey(e) {
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (dir) {
+      if (drag && !drag.kb) return;  // a mouse or finger is holding a joint: leave it be
+      if (kbNode < 0) kbNode = movable()[0] ?? -1;
+      if (kbNode < 0) return;
+      const from = drag && drag.node === kbNode ? drag : nodes[kbNode];
+      drag = { node: kbNode, x: from.x + dir[0] * KB_STEP, y: from.y + dir[1] * KB_STEP, kb: true };
+      clearTimeout(kbTimer);
+      kbTimer = setTimeout(() => { if (drag?.kb) drag = null; }, 400);
+      loop.start();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      const list = movable();
+      if (!list.length) return;
+      kbNode = list[(list.indexOf(kbNode) + 1) % list.length];
+    } else return;
+    e.preventDefault();
+    if (!loop.running) draw();
+  }
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-label', 'Bridge. Enter or Space selects the next joint. Arrow keys move the selected joint.');
+  host.setAttribute('role', 'group');
+  canvas.addEventListener('keydown', onKey);
+  canvas.addEventListener('focus', () => { if (!loop.running) draw(); });
+  canvas.addEventListener('blur', () => { if (!loop.running) draw(); });
 
   const loop = createLoop((dt) => {
     if (reduced && !drag) {
