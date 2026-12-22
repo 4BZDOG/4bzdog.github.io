@@ -541,8 +541,10 @@ function paintParticles(ctx, particles, fruit) {
       strokePath(ctx, '#ffe27a', 2.2, (c) => { c.moveTo(x, y - 6); c.lineTo(x, y); });
       fillEllipse(ctx, x, y + 3.6, 1.2, 1.2, '#ffe27a');
     } else if (q.kind === 'bubble') {
-      strokePath(ctx, 'rgba(214, 243, 255, 0.85)', 0.9, (c) => c.arc(x, y, q.r, 0, TAU));
-      fillEllipse(ctx, x - q.r * 0.35, y - q.r * 0.4, q.r * 0.2, q.r * 0.14, '#ffffff', -0.6);
+      // The sleep bubble's radius can dip just below zero as it fades; a negative radius throws.
+      const r = Math.max(0, q.r);
+      strokePath(ctx, 'rgba(214, 243, 255, 0.85)', 0.9, (c) => c.arc(x, y, r, 0, TAU));
+      fillEllipse(ctx, x - r * 0.35, y - r * 0.4, r * 0.2, r * 0.14, '#ffffff', -0.6);
     }
   }
 }

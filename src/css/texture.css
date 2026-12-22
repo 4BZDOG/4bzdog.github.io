@@ -104,8 +104,75 @@ body::after { display: none; }
   100% { filter: none; transform: none; clip-path: inset(0); }
 }
 
+/* ------------------------------------------------------------------ peeking capybaras
+   Behind each project card, a giant capybara silhouette made of the grain. Only the strip above
+   the card's top edge shows: its head, ears and fruit peek over the rim, and the body stays
+   hidden behind the card, so no text ever sits on it. The outline is the mascot's own (texture.js).
+   Decoration only: no pointer events and no layout. */
+
+.exhibit { isolation: isolate; }
+
+.peek {
+  --rise: clamp(40px, 6vw, 88px); /* how far above the top edge the strip reaches: it must stay in the space above the card */
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--rise) * -1);
+  left: 0;
+  right: 0;
+  height: var(--rise);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The first card of a chapter has the chapter blurb above it: keep the strip in that margin. */
+.chapter-head + .exhibit .peek { --rise: calc(clamp(40px, 6vw, 80px) - 4px); }
+
+.peek-fig {
+  --w: 42%;     /* width of the whole capybara against the card */
+  --x: 42%;     /* where its left edge sits */
+  --top: 6px;   /* the fruit's top sits just inside the strip */
+  --head: -30%; /* lifts the figure so its head is in the strip; a % of its own height */
+  --duck: 0%;   /* sinks the figure back behind the card when it is noticed */
+  position: absolute;
+  top: var(--top);
+  left: var(--x);
+  width: var(--w);
+  aspect-ratio: 138 / 82;
+  transform: translateY(calc(var(--head) + var(--duck)));
+  /* The silhouette is the grain itself: static speckle over a faint tint of the card's colour. */
+  background:
+    var(--fx-grain) 0 0 / 160px 160px,
+    color-mix(in srgb, var(--accent) 18%, #1c1c20);
+  -webkit-mask: var(--capy-mask) 50% 50% / 100% 100% no-repeat;
+          mask: var(--capy-mask) 50% 50% / 100% 100% no-repeat;
+  opacity: 0.92;
+  transition: transform 1.6s var(--ease), opacity 0.9s var(--ease);
+}
+
+/* Four gags, one per card in turn. */
+.peek-over .peek-fig { --w: 70%; --x: 30%; }
+.peek-peer .peek-fig { --w: 66%; --x: -2%; transform: translateY(calc(var(--head) + var(--duck))) scaleX(-1); }
+.peek-lean .peek-fig { --w: 80%; --x: 2%; transform: translateY(calc(var(--head) + var(--duck))) rotate(-6deg); }
+.peek-doze { --rise: clamp(40px, 4.4vw, 70px); }
+.peek-doze .peek-fig { --w: 52%; --x: 58%; --head: -12%; }
+
+/* Ducks behind the rim when the pointer finds the card. Starts hidden until the card reveals. */
+.exhibit:hover .peek-fig { --duck: 24%; }
+.exhibit:not(.in) .peek-fig { --duck: 70%; opacity: 0; }
+
+@media (max-width: 640px) {
+  .peek-fig { --w: 116%; --x: -4%; }
+  .peek-peer .peek-fig { --w: 110%; --x: -12%; }
+  .peek-lean .peek-fig { --w: 130%; --x: -20%; }
+  .peek-doze .peek-fig { --w: 80%; --x: 30%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fx-grain { animation: none; inset: 0; }
   .fx-plate::after { display: none; }
   .fx-glitch, .brand:hover span, .fx-split-dots, .fx-split-plate { animation: none; }
+  /* Still version: the silhouettes stand where they are and never move. */
+  .peek-fig { transition: none; }
+  .exhibit:hover .peek-fig { --duck: 0%; }
+  .exhibit:not(.in) .peek-fig { --duck: 0%; opacity: 0.92; }
 }

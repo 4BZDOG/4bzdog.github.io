@@ -29,10 +29,36 @@ const onScreen = (el) => {
   return r.bottom > 0 && r.top < window.innerHeight;
 };
 
+// Peeking capybaras: a giant silhouette behind each project card, its head over the top edge.
+// The outline is the mascot's own, painted once by capybara.js and kept as an alpha mask, so the
+// silhouette is made of the grain (texture.css) and matches the character on the logo.
+const PEEK_GAGS = ['over', 'peer', 'lean', 'doze'];
+
+async function peekCapybaras() {
+  const { paint, REST, VIEW_W, VIEW_H } = await import('./capybara.js');
+  const k = 6;
+  const c = document.createElement('canvas');
+  c.width = Math.round(VIEW_W * k);
+  c.height = Math.round(VIEW_H * k);
+  paint(c.getContext('2d'), { ...REST, fruit: 'rgb(255, 176, 64)' });
+  document.documentElement.style.setProperty('--capy-mask', `url(${c.toDataURL('image/png')})`);
+
+  document.querySelectorAll('article.exhibit').forEach((card, i) => {
+    const peek = document.createElement('div');
+    peek.className = `peek peek-${PEEK_GAGS[i % PEEK_GAGS.length]}`;
+    peek.setAttribute('aria-hidden', 'true');
+    const fig = document.createElement('div');
+    fig.className = 'peek-fig';
+    peek.append(fig);
+    card.prepend(peek);
+  });
+}
+
 export default function texture({ reduced } = {}) {
   const isReduced = Boolean(reduced) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.documentElement.style.setProperty('--fx-grain', `url(${makeGrain()})`);
+  peekCapybaras().catch((e) => console.warn('peeking capybaras unavailable', e));
 
   const layer = document.createElement('div');
   layer.className = 'fx-grain';
