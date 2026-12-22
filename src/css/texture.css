@@ -9,7 +9,7 @@
   /* One unit of the capybara's own drawing, in px: its head is about 38 units wide. */
   --s: clamp(5.2px, 0.85vw, 13px);
   /* The room above each card: the head stands in it, chin on the rim. The cards take this as their top margin. */
-  --peek-room: calc(27.3 * var(--s) + 10px);
+  --peek-room: calc(30.5 * var(--s) + 10px);
 }
 
 /* The old static noise on body::after is replaced by the animated layer below. */
@@ -109,14 +109,19 @@ body::after { display: none; }
 }
 
 /* ------------------------------------------------------------------ peeking capybaras
-   A giant capybara's head rises into the room above each project card, its chin on the rim and
-   its paws hooked over the top. The silhouette is made of the grain. The eye glows in the card's
-   accent and its pupil follows the pointer; it blinks. Only the room above the card is used, so
-   no text sits under it. Decoration only: nothing here takes clicks. */
+   A giant capybara head rises into the room above each project card: chin on the rim, paws hooked
+   over the top, the body fading out towards its rump. The grain makes the body; the yuzu and its
+   leaf are their own layer, with a thin dark gap where they meet the head. The eye is half lidded,
+   its pupil follows the pointer and it blinks. The sleeper has closed eyes. Only the room above the
+   card is used, so no text sits under it. Decoration only: nothing here takes clicks. */
 
-.exhibit { isolation: isolate; }
+.exhibit {
+  isolation: isolate;
+  --fill: color-mix(in srgb, var(--accent) 14%, color-mix(in srgb, #b97e52 34%, #262428));
+}
 
 .peek {
+  --edge: clamp(18px, 4vw, 48px); /* the body fades out before the card's sides, never sliced */
   position: absolute;
   z-index: -1;
   left: 0;
@@ -125,6 +130,8 @@ body::after { display: none; }
   height: var(--peek-room);
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%);
+          mask: linear-gradient(to right, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%);
 }
 
 /* The whole capybara, placed so the head's centre sits at --hx and the rim cuts it at --rim. */
@@ -139,17 +146,39 @@ body::after { display: none; }
   transition: transform 1.6s var(--ease), opacity 0.9s var(--ease);
 }
 
+/* The body: grain, faded out towards the rump (the left, before any mirroring). */
 .peek-sil {
   position: absolute;
   inset: 0;
   background:
     var(--fx-grain) 0 0 / 160px 160px,
-    color-mix(in srgb, var(--accent) 22%, #2c2c32);
-  -webkit-mask: var(--capy-mask) 0 0 / 100% 100% no-repeat;
-          mask: var(--capy-mask) 0 0 / 100% 100% no-repeat;
+    var(--fill);
+  -webkit-mask: var(--m, var(--capy-mask)) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 2%, #000 30%);
+  -webkit-mask-composite: source-in;
+          mask: var(--m, var(--capy-mask)) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 2%, #000 30%);
+          mask-composite: intersect;
 }
 
-/* The eye sits in the cut-out socket: a glow in the accent, with a dark pupil. */
+/* The yuzu and its leaf: a strong accent, and a greener leaf. */
+.peek-fruit,
+.peek-leaf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.peek-fruit {
+  background: color-mix(in srgb, var(--accent) 65%, #1b1b1f);
+  -webkit-mask: var(--capy-fruit) 0 0 / 100% 100% no-repeat;
+          mask: var(--capy-fruit) 0 0 / 100% 100% no-repeat;
+}
+.peek-leaf {
+  background: #7fd46a;
+  -webkit-mask: var(--capy-leaf) 0 0 / 100% 100% no-repeat;
+          mask: var(--capy-leaf) 0 0 / 100% 100% no-repeat;
+}
+
+/* The eye: an accent iris, a dark pupil that follows the pointer, a glint, and a lid that covers the
+   top third. The lid blinks down over the whole eye. */
 .peek-eye {
   position: absolute;
   left: calc(89.5 * var(--s));
@@ -157,27 +186,58 @@ body::after { display: none; }
   width: calc(7.4 * var(--s));
   height: calc(7.4 * var(--s));
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0 58%, color-mix(in srgb, var(--accent) 30%, transparent) 72%, transparent 76%);
-  box-shadow: 0 0 calc(1.4 * var(--s)) color-mix(in srgb, var(--accent) 55%, transparent);
-  animation: peek-blink 6s ease-in-out infinite;
+  overflow: hidden;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--accent) 75%, #0b0b0c) 0 58%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 70%,
+    transparent 72%);
 }
-.peek-eye::after {
-  content: '';
+.peek-pupil {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46%;
-  height: 46%;
+  width: 56%;
+  height: 56%;
   border-radius: 50%;
-  background: #0b0b0c;
-  transform: translate(calc(-50% + var(--gx, 0) * 40%), calc(-50% + clamp(-1, var(--gy, 0) + 0.35, 1) * 40%));
+  background: #1b100b;
+  transform: translate(calc(-50% + var(--gx, 0) * 22%), calc(-50% + clamp(-1, var(--gy, 0) + 0.25, 1) * 22%));
+}
+.peek-glint {
+  position: absolute;
+  left: 56%;
+  top: 38%;
+  width: 13%;
+  height: 13%;
+  border-radius: 50%;
+  background: #fff;
+}
+.peek-lid {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--fx-grain) calc(-89.5 * var(--s)) calc(-38.9 * var(--s)) / 160px 160px,
+    var(--fill);
+  clip-path: inset(0 0 70% 0);
+  animation: peek-blink 6s ease-in-out infinite;
 }
 @keyframes peek-blink {
-  0%, 90%, 100% { transform: scaleY(1); }
-  94% { transform: scaleY(0.08); }
+  0%, 90%, 100% { clip-path: inset(0 0 70% 0); }
+  94% { clip-path: inset(0 0 0 0); }
 }
 
-/* The paws, drawn in front of the card's top edge, hooked over the rim. */
+/* The sleeper's closed eye: a downward curve. */
+.peek-shut {
+  position: absolute;
+  left: calc(88.8 * var(--s));
+  top: calc(40.4 * var(--s));
+  width: calc(8.8 * var(--s));
+  height: calc(4.2 * var(--s));
+  border-bottom: calc(0.8 * var(--s)) solid #1b100b;
+  border-radius: 0 0 50% 50%;
+}
+
+/* The paws: four toes, a little wider than tall, with a soft shadow on the card. The shadow sits on
+   the wrapper, because a mask would clip it. Their lower half stays above the plate's padding. */
 .peek-paws {
   position: absolute;
   z-index: 2;
@@ -190,33 +250,49 @@ body::after { display: none; }
 }
 .peek-paw {
   position: absolute;
-  top: calc(-3.5 * var(--s));
-  width: calc(9 * var(--s));
-  height: calc(7 * var(--s));
+  top: calc(-5.4 * var(--s));
+  width: calc(12 * var(--s));
+  height: calc(9 * var(--s));
+  /* A thin dark rim and dark gaps between the toes, so the paws read over the body as well as the plate. */
+  filter:
+    drop-shadow(calc(0.2 * var(--s)) 0 0 #0b0b0c)
+    drop-shadow(calc(-0.2 * var(--s)) 0 0 #0b0b0c)
+    drop-shadow(0 calc(0.2 * var(--s)) 0 #0b0b0c)
+    drop-shadow(0 calc(-0.2 * var(--s)) 0 #0b0b0c)
+    drop-shadow(0 calc(0.6 * var(--s)) calc(0.9 * var(--s)) rgba(0, 0, 0, 0.6));
+}
+.peek-paw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
     var(--fx-grain) 0 0 / 160px 160px,
-    color-mix(in srgb, var(--accent) 22%, #2c2c32);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2028'%3E%3Cpath%20d='M4%2028%20C0%2018%203%209%2011%207%20C12%203%2016%201%2019%202%20C23%201%2027%204%2027%208%20C34%209%2037%2017%2033%2028%20Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2028'%3E%3Cpath%20d='M4%2028%20C0%2018%203%209%2011%207%20C12%203%2016%201%2019%202%20C23%201%2027%204%2027%208%20C34%209%2037%2017%2033%2028%20Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    var(--fill);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2036'%3E%3Cellipse%20cx='22'%20cy='22'%20rx='19'%20ry='13'/%3E%3Cellipse%20cx='9'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='19.5'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='30'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='40.5'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2036'%3E%3Cellipse%20cx='22'%20cy='22'%20rx='19'%20ry='13'/%3E%3Cellipse%20cx='9'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='19.5'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='30'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='40.5'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
-.peek-paw-a { left: calc(73 * var(--s)); }
-.peek-paw-b { left: calc(96 * var(--s)); }
+.peek-paw-a { left: calc(66 * var(--s)); }
+.peek-paw-b { left: calc(91 * var(--s)); }
 
 /* Four gags, one per card in turn. Each sets where the head sits and where the rim cuts it. */
 .peek-over { --hx: 70%; --rim: 52; }
 .peek-peer { --hx: 22%; --rim: 47; }
 .peek-lean { --hx: 80%; --rim: 52; }
-.peek-doze { --hx: 38%; --rim: 55; }
+.peek-doze { --hx: 38%; --rim: 52; }
 .peek-peer .peek-body { --flip: -1; transition-duration: 3.2s; }
 .peek-lean .peek-body { --tilt: -8deg; }
 .peek-lean .peek-paw-b { display: none; }
-.peek-doze .peek-body { --tilt: 7deg; }
-.peek-doze .peek-eye { animation: none; transform: scaleY(0.14); }
+.peek-doze .peek-body { --tilt: 4deg; --m: var(--capy-mask-shut); }
 
-/* Phones: the head sits a little further in, so more of it shows on the card. */
+/* Phones: the head sits a little further in, so more of it shows on the card. The paws stop 10px
+   above the plate there, so they never touch it. The paws' lower edge is 3.6 units below the wrapper's top. */
 @media (max-width: 640px) {
   .peek-over { --hx: 64%; }
   .peek-lean { --hx: 70%; }
+  .peek-paws { top: calc(-3.6 * var(--s) - 10px); }
+  /* The raised paws move back from the eye, which they would otherwise cover. */
+  .peek-paw-a { left: calc(56 * var(--s)); }
+  .peek-paw-b { left: calc(73 * var(--s)); }
 }
 
 /* Slides up into the room when the card reveals; sinks behind the rim when the pointer finds it. */
@@ -230,7 +306,7 @@ body::after { display: none; }
   .fx-glitch, .brand:hover span, .fx-split-dots, .fx-split-plate { animation: none; }
   /* Still version: the capybaras stand where they are, with the eyes resting and nothing moving. */
   .peek-body, .peek-paws { transition: none; }
-  .peek-eye { animation: none; }
+  .peek-lid { animation: none; }
   .exhibit:hover .peek-body { --duck: 0px; }
   .exhibit:not(.in) .peek-body { --lift: 0px; opacity: 1; }
   .exhibit:not(.in) .peek-paws { opacity: 1; }
