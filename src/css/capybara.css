@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Pixel capybara: the mascot that waddles along the top edge as the scroll marker.
-   capybara.js draws the sprite; this file places the element and styles its bubbles.
+   The capybara: the mascot that ambles along the top edge as the scroll marker.
+   capybara.js draws the figure; this file places the element and styles its bubbles.
    The root is pointer-events: none, so only the capybara's own 90x60 box is clickable.
    ========================================================================== */
 
@@ -34,15 +34,18 @@
 }
 
 .cb-canvas {
-  width: 90px;
-  height: 60px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  /* Larger than the box (PAD in capybara.js), so tossed fruit, steam and visitors have room. */
+  position: absolute;
+  left: -24px;
+  top: -16px;
+  width: 138px;
+  height: 82px;
+  max-width: none; /* the site-wide media rule would squeeze it to the box */
+  pointer-events: none;
 }
-/* The sprite faces the way it walks; capybara.js mirrors it, so the zeds stay readable. */
 .cb-capy:focus-visible { outline: 2px solid var(--capy-accent); outline-offset: 2px; }
 
-/* Bubbles sit beside the dog and flip to its left near the right edge. */
+/* Bubbles sit beside the capybara and flip to its left near the right edge. */
 .cb-say,
 .cb-tip {
   position: absolute;
@@ -56,6 +59,9 @@
 }
 .cb-root.is-left .cb-say,
 .cb-root.is-left .cb-tip { left: auto; right: calc(100% + 6px); }
+/* The hot spring's stones reach past the box. */
+.cb-root.is-soaking .cb-say,
+.cb-root.is-soaking .cb-tip { margin-inline: 18px; }
 
 .cb-say {
   padding: 6px 10px 7px;
@@ -88,5 +94,5 @@
   .cb-tip { transition: none; transform: none; }
 }
 
-/* The bark takes over from the hover hint. */
+/* The squeak takes over from the hover hint. */
 .cb-root:has(.cb-say.is-on) .cb-tip { opacity: 0 !important; }

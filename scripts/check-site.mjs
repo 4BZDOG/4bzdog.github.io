@@ -63,6 +63,22 @@ try {
     const side = await page.evaluate(() => {
       const vw = document.documentElement.clientWidth;
       const offenders = [];
+      // Horizontal span of the pixels a canvas paints, in CSS px. A canvas can be larger than
+      // what it paints (the capybara has a transparent margin), so its box alone is not enough.
+      const paintedSpan = (c, r) => {
+        try {
+          const w = c.width, h = c.height, ctx = c.getContext('2d');
+          if (!ctx) return { left: r.left, right: r.right };
+          const d = ctx.getImageData(0, 0, w, h).data;
+          let x0 = w, x1 = -1;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+          }
+          if (x1 < 0) return null;
+          const sx = r.width / w;
+          return { left: r.left + x0 * sx, right: r.left + (x1 + 1) * sx };
+        } catch { return { left: r.left, right: r.right }; }
+      };
       for (const el of document.querySelectorAll('body *')) {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
@@ -73,7 +89,12 @@ try {
         for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
           if (getComputedStyle(a).overflowX !== 'visible') { clipped = true; break; }
         }
-        if (!clipped) offenders.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0] || '-'}`);
+        if (clipped) continue;
+        if (el.tagName === 'CANVAS') {
+          const p = paintedSpan(el, r);
+          if (!p || (p.right <= vw + 1 && p.left >= -1)) continue;
+        }
+        offenders.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0] || '-'}`);
       }
       return { doc: document.documentElement.scrollWidth - vw, offenders };
     });
