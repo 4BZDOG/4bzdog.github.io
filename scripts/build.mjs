@@ -348,7 +348,7 @@ function renderTimeline(projects, builtAt) {
   const ticks = [];
   for (let d = new Date(start); d < end; d.setUTCMonth(d.getUTCMonth() + 1)) {
     const label = d.getUTCMonth() === 0 || ticks.length === 0 ? `${MONTHS[d.getUTCMonth()]} ’${String(d.getUTCFullYear()).slice(2)}` : MONTHS[d.getUTCMonth()];
-    ticks.push(`<span style="left:${pct(d.toISOString()).toFixed(2)}%">${label}</span>`);
+    ticks.push(`<span data-m="${MONTHS[d.getUTCMonth()][0]}" style="left:${pct(d.toISOString()).toFixed(2)}%">${label}</span>`);
   }
   const maxLog = Math.log10(Math.max(...rows.map((p) => p.stats.commits || 1)) + 1);
 
