@@ -31,6 +31,8 @@
   --accent: #ece6d8;
   --on-accent: #0b0d14;
 }
+/* Very wide screens: a little more room for the column, so 2560px is not mostly margin. */
+@media (min-width: 2000px) { :root { --maxw: 1440px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -992,6 +994,9 @@ kbd {
   .ix-kind { display: none; }
   .lanes li, .lane-axis { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 3.2rem; gap: 10px; }
   .lane-count small { display: none; }
+  .lane-ticks span:not(:nth-child(3n+1)) { display: none; }
+  .lane-ticks span { font-size: 0; }
+  .lane-ticks span::before { content: attr(data-m); font: 500 var(--text-sm)/1 var(--sans); color: var(--dim); }
   .meta > div { padding-right: 14px; margin-right: 14px; }
   .hero-label { font-size: 13px; letter-spacing: 0; }
   .hero-label-mid { display: none; }

@@ -34,7 +34,7 @@
       "scene": "truss",
       "accent": "#5aa9ff",
       "tagline": "Build a bridge. Run the load test. Watch the forces.",
-      "description": "A bridge-building game for teaching statics. Students lay roadway, timber, steel and cable across a gorge, then send a truck over while every member lights up blue in tension or red in compression. Each of the seven levels forbids the last level's answer, and every budget was set by searching for the cheapest bridge that actually survives.",
+      "description": "A bridge-building game for teaching statics. Students lay roadway, timber, steel and cable across a gorge, then send a truck over while every member lights up blue in tension or red in compression. Each of the seven levels forbids the last level's answer, and every budget comes from searching for the cheapest bridge that survives.",
       "features": [
         "Seven levels, from triangulation to cantilevers",
         "Live Verlet physics with Euler buckling",
@@ -436,7 +436,7 @@
       "scene": "entcomp",
       "accent": "#3ecfd9",
       "tagline": "The NESA Enterprise Computing syllabus, one dot point at a time.",
-      "description": "A free study guide for NSW HSC Enterprise Computing. Each focus area has its own page, split by NESA subheading, with every dot point quoted verbatim alongside its outcome codes and notes written to the depth its command verb asks for. It covers all 140 dot points from interactive media and cybersecurity to data science and the Enterprise Project, with a project management guide, a worked example project and a glossary.",
+      "description": "A free study guide for NSW HSC Enterprise Computing. Each focus area has its own page, split by NESA subheading. Every dot point is quoted verbatim, with its outcome codes and notes written to the depth its command verb asks for. It covers all 140 dot points, from interactive media and cybersecurity to data science and the Enterprise Project, plus a project management guide, a worked example project and a glossary.",
       "features": [
         "All 140 dot points across seven focus areas",
         "Course toolkit, project guide and worked example project",
@@ -466,7 +466,7 @@
       "scene": "comptech",
       "accent": "#ff7a59",
       "tagline": "The Computing Technology 7–10 syllabus, dot point by dot point, for Years 7 to 10.",
-      "description": "A free study guide for NSW Computing Technology in Years 7 to 10. Every page follows NESA's own order, with each dot point quoted verbatim, its outcome codes listed and notes written at the depth its command verb asks for. Years 7 and 8 get the main idea in plain language, and a \"Years 9–10: go further\" box adds depth for older students. It covers all 246 mainstream dot points, plus a full set of Life Skills pages, a course toolkit, a project guide and a glossary.",
+      "description": "A free study guide for NSW Computing Technology in Years 7 to 10. Every page follows NESA's own order, quotes each dot point verbatim, lists its outcome codes and writes notes to the depth its command verb asks for. Years 7 and 8 get the main idea in plain language, and a \"Years 9–10: go further\" box adds depth for older students. It covers all 246 mainstream dot points, plus a full set of Life Skills pages, a course toolkit, a project guide and a glossary.",
       "features": [
         "All 246 mainstream dot points across six focus areas, plus 201 Life Skills dot points",
         "Years 9–10 \"go further\" boxes that a single switch can hide",
