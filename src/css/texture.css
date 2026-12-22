@@ -6,6 +6,10 @@
 
 :root {
   --fx-grain: none;
+  /* One unit of the capybara's own drawing, in px: its head is about 38 units wide. */
+  --s: clamp(5.2px, 0.85vw, 13px);
+  /* The room above each card: the head stands in it, chin on the rim. The cards take this as their top margin. */
+  --peek-room: calc(27.3 * var(--s) + 10px);
 }
 
 /* The old static noise on body::after is replaced by the animated layer below. */
@@ -105,74 +109,129 @@ body::after { display: none; }
 }
 
 /* ------------------------------------------------------------------ peeking capybaras
-   Behind each project card, a giant capybara silhouette made of the grain. Only the strip above
-   the card's top edge shows: its head, ears and fruit peek over the rim, and the body stays
-   hidden behind the card, so no text ever sits on it. The outline is the mascot's own (texture.js).
-   Decoration only: no pointer events and no layout. */
+   A giant capybara's head rises into the room above each project card, its chin on the rim and
+   its paws hooked over the top. The silhouette is made of the grain. The eye glows in the card's
+   accent and its pupil follows the pointer; it blinks. Only the room above the card is used, so
+   no text sits under it. Decoration only: nothing here takes clicks. */
 
 .exhibit { isolation: isolate; }
 
 .peek {
-  --rise: clamp(40px, 6vw, 88px); /* how far above the top edge the strip reaches: it must stay in the space above the card */
   position: absolute;
   z-index: -1;
-  top: calc(var(--rise) * -1);
   left: 0;
   right: 0;
-  height: var(--rise);
+  bottom: 100%;
+  height: var(--peek-room);
   overflow: hidden;
   pointer-events: none;
 }
 
-/* The first card of a chapter has the chapter blurb above it: keep the strip in that margin. */
-.chapter-head + .exhibit .peek { --rise: calc(clamp(40px, 6vw, 80px) - 4px); }
-
-.peek-fig {
-  --w: 42%;     /* width of the whole capybara against the card */
-  --x: 42%;     /* where its left edge sits */
-  --top: 6px;   /* the fruit's top sits just inside the strip */
-  --head: -30%; /* lifts the figure so its head is in the strip; a % of its own height */
-  --duck: 0%;   /* sinks the figure back behind the card when it is noticed */
+/* The whole capybara, placed so the head's centre sits at --hx and the rim cuts it at --rim. */
+.peek-body {
   position: absolute;
-  top: var(--top);
-  left: var(--x);
-  width: var(--w);
-  aspect-ratio: 138 / 82;
-  transform: translateY(calc(var(--head) + var(--duck)));
-  /* The silhouette is the grain itself: static speckle over a faint tint of the card's colour. */
-  background:
-    var(--fx-grain) 0 0 / 160px 160px,
-    color-mix(in srgb, var(--accent) 18%, #1c1c20);
-  -webkit-mask: var(--capy-mask) 50% 50% / 100% 100% no-repeat;
-          mask: var(--capy-mask) 50% 50% / 100% 100% no-repeat;
-  opacity: 0.92;
+  left: calc(var(--hx) - 93.2 * var(--s));
+  top: calc(var(--peek-room) - var(--rim, 52) * var(--s));
+  width: calc(138 * var(--s));
+  height: calc(82 * var(--s));
+  transform-origin: calc(93.2 * var(--s)) calc(44 * var(--s));
+  transform: translate(0, calc(var(--lift, 0px) + var(--duck, 0px))) scaleX(var(--flip, 1)) rotate(var(--tilt, 0deg));
   transition: transform 1.6s var(--ease), opacity 0.9s var(--ease);
 }
 
-/* Four gags, one per card in turn. */
-.peek-over .peek-fig { --w: 70%; --x: 30%; }
-.peek-peer .peek-fig { --w: 66%; --x: -2%; transform: translateY(calc(var(--head) + var(--duck))) scaleX(-1); }
-.peek-lean .peek-fig { --w: 80%; --x: 2%; transform: translateY(calc(var(--head) + var(--duck))) rotate(-6deg); }
-.peek-doze { --rise: clamp(40px, 4.4vw, 70px); }
-.peek-doze .peek-fig { --w: 52%; --x: 58%; --head: -12%; }
-
-/* Ducks behind the rim when the pointer finds the card. Starts hidden until the card reveals. */
-.exhibit:hover .peek-fig { --duck: 24%; }
-.exhibit:not(.in) .peek-fig { --duck: 70%; opacity: 0; }
-
-@media (max-width: 640px) {
-  .peek-fig { --w: 116%; --x: -4%; }
-  .peek-peer .peek-fig { --w: 110%; --x: -12%; }
-  .peek-lean .peek-fig { --w: 130%; --x: -20%; }
-  .peek-doze .peek-fig { --w: 80%; --x: 30%; }
+.peek-sil {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--fx-grain) 0 0 / 160px 160px,
+    color-mix(in srgb, var(--accent) 22%, #2c2c32);
+  -webkit-mask: var(--capy-mask) 0 0 / 100% 100% no-repeat;
+          mask: var(--capy-mask) 0 0 / 100% 100% no-repeat;
 }
+
+/* The eye sits in the cut-out socket: a glow in the accent, with a dark pupil. */
+.peek-eye {
+  position: absolute;
+  left: calc(89.5 * var(--s));
+  top: calc(38.9 * var(--s));
+  width: calc(7.4 * var(--s));
+  height: calc(7.4 * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 58%, color-mix(in srgb, var(--accent) 30%, transparent) 72%, transparent 76%);
+  box-shadow: 0 0 calc(1.4 * var(--s)) color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: peek-blink 6s ease-in-out infinite;
+}
+.peek-eye::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: #0b0b0c;
+  transform: translate(calc(-50% + var(--gx, 0) * 40%), calc(-50% + clamp(-1, var(--gy, 0) + 0.35, 1) * 40%));
+}
+@keyframes peek-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+
+/* The paws, drawn in front of the card's top edge, hooked over the rim. */
+.peek-paws {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--hx) - 93.2 * var(--s));
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: opacity 0.9s var(--ease);
+}
+.peek-paw {
+  position: absolute;
+  top: calc(-3.5 * var(--s));
+  width: calc(9 * var(--s));
+  height: calc(7 * var(--s));
+  background:
+    var(--fx-grain) 0 0 / 160px 160px,
+    color-mix(in srgb, var(--accent) 22%, #2c2c32);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2028'%3E%3Cpath%20d='M4%2028%20C0%2018%203%209%2011%207%20C12%203%2016%201%2019%202%20C23%201%2027%204%2027%208%20C34%209%2037%2017%2033%2028%20Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2028'%3E%3Cpath%20d='M4%2028%20C0%2018%203%209%2011%207%20C12%203%2016%201%2019%202%20C23%201%2027%204%2027%208%20C34%209%2037%2017%2033%2028%20Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.peek-paw-a { left: calc(73 * var(--s)); }
+.peek-paw-b { left: calc(96 * var(--s)); }
+
+/* Four gags, one per card in turn. Each sets where the head sits and where the rim cuts it. */
+.peek-over { --hx: 70%; --rim: 52; }
+.peek-peer { --hx: 22%; --rim: 47; }
+.peek-lean { --hx: 80%; --rim: 52; }
+.peek-doze { --hx: 38%; --rim: 55; }
+.peek-peer .peek-body { --flip: -1; transition-duration: 3.2s; }
+.peek-lean .peek-body { --tilt: -8deg; }
+.peek-lean .peek-paw-b { display: none; }
+.peek-doze .peek-body { --tilt: 7deg; }
+.peek-doze .peek-eye { animation: none; transform: scaleY(0.14); }
+
+/* Phones: the head sits a little further in, so more of it shows on the card. */
+@media (max-width: 640px) {
+  .peek-over { --hx: 64%; }
+  .peek-lean { --hx: 70%; }
+}
+
+/* Slides up into the room when the card reveals; sinks behind the rim when the pointer finds it. */
+.exhibit:not(.in) .peek-body { --lift: calc(34 * var(--s)); opacity: 0; }
+.exhibit:not(.in) .peek-paws { opacity: 0; }
+.exhibit:hover .peek-body { --duck: calc(6 * var(--s)); }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-grain { animation: none; inset: 0; }
   .fx-plate::after { display: none; }
   .fx-glitch, .brand:hover span, .fx-split-dots, .fx-split-plate { animation: none; }
-  /* Still version: the silhouettes stand where they are and never move. */
-  .peek-fig { transition: none; }
-  .exhibit:hover .peek-fig { --duck: 0%; }
-  .exhibit:not(.in) .peek-fig { --duck: 0%; opacity: 0.92; }
+  /* Still version: the capybaras stand where they are, with the eyes resting and nothing moving. */
+  .peek-body, .peek-paws { transition: none; }
+  .peek-eye { animation: none; }
+  .exhibit:hover .peek-body { --duck: 0px; }
+  .exhibit:not(.in) .peek-body { --lift: 0px; opacity: 1; }
+  .exhibit:not(.in) .peek-paws { opacity: 1; }
 }

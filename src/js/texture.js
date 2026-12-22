@@ -29,36 +29,84 @@ const onScreen = (el) => {
   return r.bottom > 0 && r.top < window.innerHeight;
 };
 
-// Peeking capybaras: a giant silhouette behind each project card, its head over the top edge.
-// The outline is the mascot's own, painted once by capybara.js and kept as an alpha mask, so the
-// silhouette is made of the grain (texture.css) and matches the character on the logo.
+// Peeking capybaras: a giant head rises into the room above each project card, its chin on the
+// rim and its paws hooked over it. The outline is the mascot's own, painted once by capybara.js
+// and kept as an alpha mask with the eye, nostril and mouth cut out, so the eye glow and the
+// pupil that follows the pointer show through. Decoration only: nothing here takes clicks.
 const PEEK_GAGS = ['over', 'peer', 'lean', 'doze'];
 
-async function peekCapybaras() {
-  const { paint, REST, VIEW_W, VIEW_H } = await import('./capybara.js');
-  const k = 6;
+async function peekCapybaras(reduced) {
+  const { paint, REST, PAD, VIEW_W, VIEW_H } = await import('./capybara.js');
+  const k = 14;
   const c = document.createElement('canvas');
   c.width = Math.round(VIEW_W * k);
   c.height = Math.round(VIEW_H * k);
-  paint(c.getContext('2d'), { ...REST, fruit: 'rgb(255, 176, 64)' });
+  const g = c.getContext('2d');
+  paint(g, { ...REST, fruit: 'rgb(255, 176, 64)' });
+  g.setTransform(k, 0, 0, k, PAD.left * k, PAD.top * k);
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.ellipse(69.2, 26.6, 3.7, 3.7, 0, 0, Math.PI * 2); g.fill(); // eye socket
+  g.beginPath(); g.ellipse(85.4, 25, 1.9, 2.2, -0.15, 0, Math.PI * 2); g.fill(); // nostril
+  g.strokeStyle = '#000';
+  g.lineWidth = 1;
+  g.lineCap = 'round';
+  g.beginPath(); // mouth
+  g.moveTo(85.8, 27.6); g.quadraticCurveTo(84.6, 33, 81.5, 34); g.quadraticCurveTo(77.5, 35.2, 74.8, 32.8);
+  g.stroke();
   document.documentElement.style.setProperty('--capy-mask', `url(${c.toDataURL('image/png')})`);
 
+  const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
   document.querySelectorAll('article.exhibit').forEach((card, i) => {
-    const peek = document.createElement('div');
-    peek.className = `peek peek-${PEEK_GAGS[i % PEEK_GAGS.length]}`;
-    peek.setAttribute('aria-hidden', 'true');
-    const fig = document.createElement('div');
-    fig.className = 'peek-fig';
-    peek.append(fig);
-    card.prepend(peek);
+    const gag = PEEK_GAGS[i % PEEK_GAGS.length];
+    const box = el('div', `peek peek-${gag}`);
+    box.setAttribute('aria-hidden', 'true');
+    const body = el('div', 'peek-body');
+    body.append(el('div', 'peek-sil'), el('div', 'peek-eye'));
+    box.append(body);
+    card.prepend(box);
+    if (gag === 'over' || gag === 'lean') {
+      // The paws are not clipped by the room, so they sit in front of the card's top edge.
+      const paws = el('div', `peek-paws peek-${gag}`);
+      paws.setAttribute('aria-hidden', 'true');
+      paws.append(el('div', 'peek-paw peek-paw-a'), el('div', 'peek-paw peek-paw-b'));
+      card.prepend(paws);
+    }
   });
+
+  if (!reduced) trackGaze();
+}
+
+// The pupils look at the pointer. They rest looking down at the card.
+function trackGaze() {
+  let x = null;
+  let y = null;
+  let queued = false;
+  const aim = () => {
+    queued = false;
+    for (const eye of document.querySelectorAll('.peek-eye')) {
+      const r = eye.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const dx = x - (r.left + r.width / 2);
+      const dy = y - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, d / 320);
+      eye.style.setProperty('--gx', (((dx / d) * reach)).toFixed(3));
+      eye.style.setProperty('--gy', (((dy / d) * reach)).toFixed(3));
+    }
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    x = e.clientX;
+    y = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(aim); }
+  }, { passive: true });
 }
 
 export default function texture({ reduced } = {}) {
   const isReduced = Boolean(reduced) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.documentElement.style.setProperty('--fx-grain', `url(${makeGrain()})`);
-  peekCapybaras().catch((e) => console.warn('peeking capybaras unavailable', e));
+  peekCapybaras(isReduced).catch((e) => console.warn('peeking capybaras unavailable', e));
 
   const layer = document.createElement('div');
   layer.className = 'fx-grain';
