@@ -400,6 +400,16 @@ function paintFruit(ctx, p) {
   ctx.restore();
 }
 
+/** The yuzu and its leaf alone, for their own layer. Same drawing and place as in `paint`. */
+export function paintFruitOnly(ctx, scene) {
+  const p = { ...REST, ...scene };
+  const k = ctx.canvas.width / VIEW_W;
+  ctx.setTransform(k, 0, 0, k, PAD.left * k, PAD.top * k);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  paintFruit(ctx, p);
+}
+
 function paintBird(ctx, b, x, y) {
   // (x, y) is where its feet touch.
   const c = BIRDS[b.species || 0];

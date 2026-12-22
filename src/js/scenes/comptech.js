@@ -362,7 +362,8 @@ export default function comptech(host, { reduced, seed }) {
     }
     if (sensing > 0) {                   // the ping travelling out to whatever it hits
       ctx.globalAlpha = bot.alpha * sensing; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, len * (1 - sensing) + 2, -0.4, 0.4); ctx.stroke();
+      // The ping's radius grows from 2 to the sensor's length; clamped so it can never go negative.
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(0, len * (1 - sensing) + 2), -0.4, 0.4); ctx.stroke();
     }
     ctx.restore();
   }
