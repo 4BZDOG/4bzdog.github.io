@@ -213,7 +213,7 @@
             "features": [
               "5 marked responses",
               "Summary feedback",
-              "Questions up to Tier 3"
+              "Questions up to Tier\u00a03"
             ]
           },
           {
@@ -402,7 +402,7 @@
       "group": "work",
       "title": "Software Engineering Notes",
       "kind": "Study guide",
-      "subject": "HSC Software Engineering · Y11–12",
+      "subject": "HSC Software Engineering · Y11–\u206012",
       "scene": "softeng",
       "accent": "#c9b8ff",
       "tagline": "Every dot point of the HSC Software Engineering course, written to be read.",
@@ -432,7 +432,7 @@
       "group": "work",
       "title": "Enterprise Computing Notes",
       "kind": "Study guide",
-      "subject": "HSC Enterprise Computing · Y11–12",
+      "subject": "HSC Enterprise Computing · Y11–\u206012",
       "scene": "entcomp",
       "accent": "#3ecfd9",
       "tagline": "The NESA Enterprise Computing syllabus, one dot point at a time.",
@@ -462,7 +462,7 @@
       "group": "work",
       "title": "CompTech Notes",
       "kind": "Study guide",
-      "subject": "Computing Technology · Y7–10",
+      "subject": "Computing Technology · Y7–\u206010",
       "scene": "comptech",
       "accent": "#ff7a59",
       "tagline": "The Computing Technology 7–10 syllabus, dot point by dot point, for Years 7 to 10.",
