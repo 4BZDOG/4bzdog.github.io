@@ -1,7 +1,8 @@
 // Probabil-Yatzy plate: five dice roll, hold and settle while a read-out of the odds
 // updates. The odds are exact (enumerated, not sampled): for each target, the best
 // achievable chance from the current dice with the rerolls left, using the game's
-// own scoring rules. Click a die to hold it; click the table to reroll.
+// own scoring rules. Click a die to hold it; click the table to reroll. On the keyboard,
+// keys 1 to 5 hold a die and Enter or Space rerolls, the same as the mouse.
 
 import { createLoop, makeCanvas, mulberry32, hashString, clamp } from '../lib.js';
 
@@ -90,6 +91,11 @@ export default function yatzy(host, { reduced, accent, seed }) {
 
   const view = makeCanvas(host, () => { layout(); if (!loop.running) draw(); });
   const { ctx } = view;
+  // The host is a group, so the focusable canvas inside it is not nested in an image.
+  host.setAttribute('role', 'group');
+  view.canvas.tabIndex = 0;
+  view.canvas.setAttribute('role', 'application');
+  view.canvas.setAttribute('aria-label', 'Five dice. Keys 1 to 5 hold or release a die. Enter or Space rolls the rest.');
   const loop = createLoop((dt) => { advance(dt); draw(); });
 
   const tumbling = () => tEnd.some((t) => t > time);
@@ -169,20 +175,38 @@ export default function yatzy(host, { reduced, accent, seed }) {
     }
   }
 
+  // The mouse and the keyboard share these two, so both do exactly the same thing.
+  function pressDie(i) {
+    manual = true;
+    idle = 0;
+    if (rolls > 0) { held[i] = !held[i]; refresh(); }
+  }
+  function pressTable() {
+    manual = true;
+    idle = 0;
+    if (tumbling()) return;
+    if (rolls > 0) reroll(Math.random);
+    else newTurn(Math.random);
+  }
+
   function onPointer(e) {
     const rect = view.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height || !geo) return;
     const x = (e.clientX - rect.left) * (view.w / rect.width);
     const y = (e.clientY - rect.top) * (view.h / rect.height);
-    manual = true;
-    idle = 0;
     const i = geo.dice.findIndex((d) => x >= d.x && x <= d.x + geo.s && y >= d.y && y <= d.y + geo.s);
-    if (i >= 0) {
-      if (rolls > 0) { held[i] = !held[i]; refresh(); }
-    } else if (!tumbling()) {
-      if (rolls > 0) reroll(Math.random);
-      else newTurn(Math.random);
-    }
+    if (i >= 0) pressDie(i);
+    else pressTable();
+    if (!loop.running) draw();
+  }
+
+  // Keys 1 to 5 hold or release a die; Enter or Space rolls the rest, as a click on the table does.
+  function onKey(e) {
+    const i = ['1', '2', '3', '4', '5'].indexOf(e.key);
+    if (i >= 0) pressDie(i);
+    else if (e.key === 'Enter' || e.key === ' ') pressTable();
+    else return;
+    e.preventDefault();
     if (!loop.running) draw();
   }
 
@@ -341,6 +365,7 @@ export default function yatzy(host, { reduced, accent, seed }) {
   return {
     start() {
       view.canvas.addEventListener('pointerdown', onPointer);
+      view.canvas.addEventListener('keydown', onKey);
       view.canvas.style.cursor = 'pointer';
       view.canvas.style.touchAction = 'manipulation';
       if (reduced) { draw(); return; }
@@ -349,6 +374,7 @@ export default function yatzy(host, { reduced, accent, seed }) {
     stop() {
       loop.stop();
       view.canvas.removeEventListener('pointerdown', onPointer);
+      view.canvas.removeEventListener('keydown', onKey);
     },
   };
 }
