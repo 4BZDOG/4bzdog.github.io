@@ -330,7 +330,7 @@ kbd {
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   gap: clamp(28px, 5vw, 72px);
   align-items: center;
-  margin: clamp(28px, 4vw, 48px) 0;
+  margin: var(--peek-room) 0 clamp(28px, 4vw, 48px); /* the room above the card holds the peeking capybara's head */
   padding: clamp(24px, 4vw, 56px);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
   border-radius: var(--radius);
