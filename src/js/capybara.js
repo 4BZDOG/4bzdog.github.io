@@ -589,15 +589,21 @@ function mount(still) {
     const vw = document.documentElement.clientWidth || innerWidth;
     const p = clamp(scrollY / max, 0, 1);
     // The run is the clear stretch of the top bar between the logo and the first visible
-    // control, so the capybara never walks over either. Without a top bar it uses the whole width.
+    // control, so the capybara never walks over either. Where that stretch is too short
+    // (phones and small tablets) it walks just below the bar instead, so it still never covers
+    // the logo or a control. Without a top bar it uses the whole width at the top.
     let lo = 0, hi = Math.max(0, vw - CAPY_W);
+    let rowTop = 2;
+    const bar = document.querySelector('.topbar');
     const brand = document.querySelector('.topbar .brand');
     const first = [...document.querySelectorAll('.topbar nav > *')].find((n) => n.offsetParent !== null);
     if (brand && first) {
       const a = brand.getBoundingClientRect().right + 4;
       const b = first.getBoundingClientRect().left - 4 - CAPY_W;
       if (b - a >= 24) { lo = a; hi = b; }
+      else if (bar) rowTop = Math.ceil(bar.getBoundingClientRect().bottom) + 6;
     }
+    if (s.rowTop !== rowTop) { s.rowTop = rowTop; root.style.top = `${rowTop}px`; }
     s.tx = lo + p * (hi - lo);
     if (s.x == null || still) {
       s.x = s.tx;
