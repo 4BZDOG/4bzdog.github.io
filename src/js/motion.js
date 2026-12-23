@@ -1,6 +1,6 @@
 // Page-wide motion layer: scroll progress, a cursor spotlight, magnetic buttons,
 // a scramble on the chapter headings, staggered entrances, a ticking marquee,
-// a drifting atmosphere and a logo burst. Each part runs on its own, so one
+// and a logo burst. Each part runs on its own, so one
 // failure never takes down the rest, and the page is complete without any of it.
 
 const FINE = '(hover: hover) and (pointer: fine)';
@@ -49,8 +49,10 @@ function accents() {
 }
 
 /* ==========================================================================
-   Scroll progress, plus the scroll-linked drift and marquee speed.
-   One rAF frame handles all three, and it only runs while something moves.
+   Scroll progress, plus the scroll-linked marquee speed and skew.
+   One rAF frame handles both, and it only runs while something moves.
+   Do not write an inherited custom property on :root here: each write restyles
+   the whole page, which cost about 200 ms a frame while scrolling.
    ========================================================================== */
 
 function initScroll(isReduced, palette) {
@@ -63,7 +65,7 @@ function initScroll(isReduced, palette) {
 
   const track = document.querySelector('.marquee-track');
   let anim = null, rate = 1, skew = 0;
-  let queued = false, lastY = window.scrollY, vel = 0, drift = 0;
+  let queued = false, lastY = window.scrollY, vel = 0;
 
   const tuneMarquee = () => {
     if (!track) return;
@@ -88,12 +90,6 @@ function initScroll(isReduced, palette) {
     bar.style.transform = `scaleX(${clamp(y / max, 0, 1).toFixed(4)})`;
     if (!isReduced) {
       vel += (y - lastY - vel) * 0.25;
-      // The grid repeats every 32px, so wrapping the offset keeps the drift seamless.
-      const d = (y * 0.22) % 32;
-      if (Math.abs(d - drift) > 0.05) {
-        drift = d;
-        root.style.setProperty('--drift', `${d.toFixed(2)}px`);
-      }
       tuneMarquee();
       if (Math.abs(vel) > 0.05) kick();
     }
