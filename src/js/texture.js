@@ -3,24 +3,6 @@
 
 const BURST_TARGETS = '.chapter-head h2, .about h2, .toybox-head h2, .log h2';
 
-/**
- * One tile of speckle: half black, half white, each with a random alpha. It now only feeds the
- * capybara silhouettes and the plates; the page backdrop is the WebGL ground (ground.js).
- */
-function makeGrain(size = 256) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
-  const img = g.createImageData(size, size);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = Math.random() < 0.5 ? 0 : 255;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = Math.random() * 150;
-  }
-  g.putImageData(img, 0, 0);
-  return c.toDataURL('image/png');
-}
-
 function burst(el, cls, ms) {
   if (!el || el.classList.contains(cls)) return;
   el.classList.add(cls);
@@ -191,7 +173,6 @@ function trackGaze() {
 export default function texture({ reduced } = {}) {
   const isReduced = Boolean(reduced) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.documentElement.style.setProperty('--fx-grain', `url(${makeGrain()})`);
   peekCapybaras(isReduced).catch((e) => console.warn('peeking capybaras unavailable', e));
 
   for (const frame of document.querySelectorAll('.plate-frame')) {
