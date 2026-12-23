@@ -302,6 +302,14 @@ export default function ground({ reduced } = {}) {
     state.raf = 0;
   };
 
+  // Any movement, scroll or touch counts as activity, so the outline only comes when the page is still.
+  const activity = () => {
+    state.lastMove = performance.now();
+    state.settled = false;
+    state.settleStart = null;
+    state.settle = 0;
+  };
+
   // Pointer: the lamp follows it, and any movement wakes the page up.
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
@@ -309,15 +317,13 @@ export default function ground({ reduced } = {}) {
     state.ptr.tx = e.clientX;
     state.ptr.ty = e.clientY;
     state.ptr.tOn = 1;
-    state.lastMove = performance.now();
-    state.settled = false;
-    state.settleStart = null;
-    state.settle = 0;
+    activity();
     start();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { state.ptr.tOn = 0; });
+  addEventListener('pointerdown', activity, { passive: true });
 
-  addEventListener('scroll', queueAccent, { passive: true });
+  addEventListener('scroll', () => { activity(); queueAccent(); }, { passive: true });
   addEventListener('resize', () => { layout(); queueAccent(); if (isReduced) draw(performance.now()); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
 
