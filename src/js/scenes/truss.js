@@ -431,8 +431,18 @@ export default function truss(host, { reduced }) {
     draw();
   }
 
+  // On first arrival the deck takes the truck's weight with a sudden drop, so the whole truss
+  // flexes and settles. Only once, and never under reduced motion.
+  let arrived = false;
   return {
-    start() { if (reduced) { draw(); return; } loop.start(); },
+    start() {
+      if (reduced) { draw(); return; }
+      if (!arrived && nodes.deck) {
+        arrived = true;
+        for (const i of nodes.deck) { const n = nodes[i]; if (!n.fixed) n.vy += 6.0 * Math.exp(-(((n.x - 50) / 18) ** 2)); }
+      }
+      loop.start();
+    },
     stop() { loop.stop(); },
   };
 }

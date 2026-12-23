@@ -366,8 +366,20 @@ kbd {
   /* Pinned to its own grid, so the stage never runs past the text beside it into the pager. */
   .exhibit--split-l .plate,
   .exhibit--split-r .plate { position: sticky; top: 14vh; }
-  .exhibit--wide .exhibit-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(40px, 5vw, 72px); }
-  .exhibit--wide .exhibit-detail > :first-child { margin-top: 0; }
+  /* Wide: the copy and its button share the left column, the facts sit at the right, and any price
+     (a free note or the paid tiers) runs the full width beneath, so the tiers get room. */
+  .exhibit--wide .exhibit-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    column-gap: clamp(40px, 5vw, 72px);
+    row-gap: clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+  .exhibit--wide .exhibit-lede { grid-column: 1; grid-row: 1; }
+  .exhibit--wide .actions { grid-column: 1; grid-row: 2; margin: 0; }
+  .exhibit--wide .meta { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .exhibit--wide .price-free,
+  .exhibit--wide .pricing { grid-column: 1 / -1; grid-row: 3; margin: 0; }
 }
 /* Sticky needs no script: a browser without it just lets the stage scroll with its card. */
 
@@ -1145,7 +1157,7 @@ p, li, figcaption { text-wrap: pretty; }
 }
 .pager-next { text-align: right; margin-left: auto; }
 .pager small { font: 500 var(--text-sm)/1.2 var(--sans); letter-spacing: 0; color: var(--dim);  white-space: nowrap; }
-.pager span { font: 400 var(--text-lead)/1.2 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pager span { font: 400 var(--text-lead)/1.2 var(--serif); text-wrap: balance; }
 .pager-prev span::before { content: '← '; color: var(--dim); }
 .pager-next span::after { content: ' →'; color: var(--dim); }
 .pager a:hover, .pager a:focus-visible { color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
