@@ -186,7 +186,8 @@ export default function cluck(host, { reduced, accent, seed }) {
     if (elev.ding > 0) {
       const f = elev.label;
       const text = `DING! FLOOR ${f}${NAMES[f] ? ' · ' + NAMES[f] : ''}`;
-      const bw = ctx.measureText(text).width + fs * 1.2, bh = fs * 1.9;
+      ctx.font = `600 ${fs * 1.35}px "JetBrains Mono", monospace`;
+      const bw = ctx.measureText(text).width + fs * 1.6, bh = fs * 2.6;
       const bx = Math.max(4, TX0 * px - bw - 8), by = floorY(f) * py - bh / 2;
       ctx.globalAlpha = clamp(elev.ding, 0, 1);
       ctx.fillStyle = rgb(INK);
@@ -195,13 +196,15 @@ export default function cluck(host, { reduced, accent, seed }) {
       ctx.lineWidth = 2;
       ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
       ctx.fillStyle = gold;
-      ctx.fillText(text, bx + fs * 0.6, by + bh / 2);
+      ctx.fillText(text, bx + fs * 0.8, by + bh / 2);
       ctx.globalAlpha = 1;
+      ctx.font = font;
     }
 
     // Chicken speech bubble.
     if (speech.t > 0) {
-      const bw = ctx.measureText(speech.text).width + fs * 1.2, bh = fs * 1.9;
+      ctx.font = `600 ${fs * 1.35}px "JetBrains Mono", monospace`;
+      const bw = ctx.measureText(speech.text).width + fs * 1.6, bh = fs * 2.6;
       const bx = clamp((chick.x + 3) * px - bw / 2, 6, W - bw - 6);
       const by = (chick.y - 2.6) * py - bh;
       ctx.globalAlpha = clamp(speech.t, 0, 1);
@@ -211,8 +214,9 @@ export default function cluck(host, { reduced, accent, seed }) {
       ctx.lineWidth = 2;
       ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
       ctx.fillStyle = rgb(EGG);
-      ctx.fillText(speech.text, bx + fs * 0.6, by + bh / 2);
+      ctx.fillText(speech.text, bx + fs * 0.8, by + bh / 2);
       ctx.globalAlpha = 1;
+      ctx.font = font;
     }
 
     // Cluckcoin pops rise and fade.
@@ -323,7 +327,13 @@ export default function cluck(host, { reduced, accent, seed }) {
 
   draw();
   return {
-    start() { if (reduced) { draw(); return; } loop.start(); },
+    start() {
+      if (reduced) { draw(); return; }
+      // Arrival: the chicken clucks and the lift is called up to floor 10, so the DING lands as the stage comes into view.
+      speech = { text: LINES[0], t: 2.6 };
+      elev.target = 10;
+      loop.start();
+    },
     stop() { loop.stop(); },
   };
 }

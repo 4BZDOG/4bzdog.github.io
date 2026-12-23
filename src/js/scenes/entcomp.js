@@ -64,17 +64,17 @@ export default function entcomp(host, { reduced }) {
     for (;;) {
       const set = SETS[round++ % SETS.length];
       const { rows, top } = build(set, false);
-      await sleep(500);
+      await sleep(200);
       setStep(0);
-      for (const r of rows) { r.row.classList.add('in'); await sleep(260); }
-      await sleep(500);
+      for (const r of rows) { r.row.classList.add('in'); await sleep(130); }
+      await sleep(200);
       setStep(1);
       table.classList.add('clean');
-      await sleep(900);
+      await sleep(600);
       table.classList.remove('clean');
       setStep(2);
-      for (const r of rows) { r.col.classList.add('in'); await sleep(160); }
-      await sleep(500);
+      for (const r of rows) { r.col.classList.add('in'); await sleep(110); }
+      await sleep(300);
       top.col.classList.add('top');
       insight.classList.add('on');
       await sleep(3200);

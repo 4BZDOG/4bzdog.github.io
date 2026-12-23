@@ -295,8 +295,14 @@ export default function noise(host, { reduced }) {
   if (reduced) { level = 52; bars.fill(0.3); history.fill(50); }
   draw();
 
+  // On first arrival the needle sweeps up from the bottom of the dial to the room's level.
+  let arrived = false;
   return {
-    start() { if (reduced && !mic) { draw(); return; } loop.start(); },
+    start() {
+      if (reduced && !mic) { draw(); return; }
+      if (!arrived && !reduced) { arrived = true; level = MIN; }
+      loop.start();
+    },
     stop() { loop.stop(); stopMic(); },
   };
 }

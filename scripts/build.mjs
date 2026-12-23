@@ -287,14 +287,12 @@ function renderExhibit(p, all, layout = 'wide') {
           ${desc}
           ${features}
         </div>
-        <div class="exhibit-detail">
-          ${pricing}
-          <div class="actions">
-            <a class="btn primary" href="${esc(p.url)}"><span>${esc(p.cta)}</span>${ARROW}</a>
-            ${sourceBtn}
-          </div>
-          ${meta}
+        ${pricing}
+        <div class="actions">
+          <a class="btn primary" href="${esc(p.url)}"><span>${esc(p.cta)}</span>${ARROW}</a>
+          ${sourceBtn}
         </div>
+        ${meta}
       </div>
       </div>
       ${renderPager(p, all)}
