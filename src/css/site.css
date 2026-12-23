@@ -324,9 +324,9 @@ kbd {
 .exhibit {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 72px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
   margin: var(--peek-room) 0 clamp(28px, 4vw, 48px); /* the room above the card holds the peeking capybara's head */
   padding: clamp(24px, 4vw, 56px);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
@@ -348,8 +348,32 @@ kbd {
   background: var(--accent);
   box-shadow: 0 0 16px var(--accent);
 }
-.exhibit:nth-of-type(even) .plate { order: 2; }
 
+/* ---- Exhibit compositions. Each chapter cycles through three (LAYOUTS in scripts/build.mjs):
+   wide         a full-width stage, the text in two columns beneath it, and it opens each chapter;
+   split-l/-r   a square stage beside the text, pinned while the text scrolls past it.
+   Under 1100px every card stacks: stage, then text. */
+@media (min-width: 1100px) {
+  .exhibit--wide .plate-frame { aspect-ratio: 16 / 9; }
+  .exhibit--split-l .plate-frame,
+  .exhibit--split-r .plate-frame { aspect-ratio: 1 / 1; }
+  .exhibit--split-l .exhibit-main,
+  .exhibit--split-r .exhibit-main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 72px); }
+  .exhibit--split-r .plate { order: 2; }
+  /* Pinned to its own grid, so the stage never runs past the text beside it into the pager. */
+  .exhibit--split-l .plate,
+  .exhibit--split-r .plate { position: sticky; top: 14vh; }
+  .exhibit--wide .exhibit-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(40px, 5vw, 72px); }
+  .exhibit--wide .exhibit-detail > :first-child { margin-top: 0; }
+}
+/* Sticky needs no script: a browser without it just lets the stage scroll with its card. */
+
+.exhibit-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
 .plate { margin: 0; position: relative; }
 .plate-frame {
   --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --glare: 0;
@@ -385,6 +409,43 @@ kbd {
   background:
     radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.55), transparent 45%),
     linear-gradient(115deg, transparent 20%, rgba(255, 120, 200, 0.18) 36%, rgba(120, 220, 255, 0.18) 48%, rgba(255, 240, 150, 0.14) 60%, transparent 76%) calc(var(--mx) * 0.6) 0 / 200% 100%;
+}
+
+/* Viewfinder corners, drawn inside the stage in the project's accent. They sit above the scene
+   and take no clicks. */
+.plate-frame::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.7;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 18px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 1.5px 18px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 18px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 1.5px 18px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 18px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 1.5px 18px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 18px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 1.5px 18px no-repeat;
+}
+
+/* Scroll-linked: each stage opens from a narrower window to its full width as it enters the screen.
+   Where scroll-driven animation is unsupported, or under reduced motion, it is simply open. The end
+   state is a large inset, not none, so the stage's shadow is not clipped. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate-frame {
+      animation: stage-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes stage-open {
+  from { clip-path: inset(0 12% round 22px); }
+  to { clip-path: inset(-120px round 0); }
 }
 
 .plate figcaption {
@@ -978,9 +1039,12 @@ kbd {
 
 /* ------------------------------------------------------------------ responsive */
 
+@media (max-width: 1099px) {
+  .exhibit { grid-template-columns: minmax(0, 1fr); }
+  .exhibit .plate { order: 0; position: relative; }
+}
 @media (max-width: 960px) {
-  .exhibit { grid-template-columns: 1fr; padding: 20px; }
-  .exhibit:nth-of-type(even) .plate { order: 0; }
+  .exhibit { padding: 20px; }
   .about-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
