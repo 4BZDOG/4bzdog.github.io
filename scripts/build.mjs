@@ -248,7 +248,11 @@ function renderPager(p, all) {
   return `<nav class="pager" aria-label="Projects either side of ${esc(p.title)}">${link(all[i - 1], 'prev')}${link(all[i + 1], 'next')}</nav>`;
 }
 
-function renderExhibit(p, all) {
+// Each chapter cycles through three compositions, so the page has a rhythm and every chapter opens
+// with a wide stage. See the "Exhibit compositions" section of site.css.
+const LAYOUTS = ['wide', 'split-l', 'split-r'];
+
+function renderExhibit(p, all, layout = 'wide') {
   const s = p.stats;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const meta = `<dl class="meta">
@@ -267,7 +271,8 @@ function renderExhibit(p, all) {
     : '';
 
   return `
-    <article class="exhibit" id="p-${esc(p.repo)}" style="--accent:${esc(p.accent)}" data-reveal>
+    <article class="exhibit exhibit--${layout}" id="p-${esc(p.repo)}" style="--accent:${esc(p.accent)}" data-reveal>
+      <div class="exhibit-main">
       <figure class="plate">
         <div class="plate-frame" data-tilt>
           <div class="scene scene-${esc(p.scene)}" data-scene="${esc(p.scene)}" data-seed="${esc(p.repo)}" role="img" aria-label="${esc(p.alt)}"></div>
@@ -276,16 +281,21 @@ function renderExhibit(p, all) {
         <figcaption><span>Fig. ${p.index}</span> ${esc(p.caption)}</figcaption>
       </figure>
       <div class="exhibit-body">
-        <h3>${esc(p.title)}</h3>
-        <p class="tagline">${esc(p.tagline)}</p>
-        ${desc}
-        ${features}
-        ${pricing}
-        <div class="actions">
-          <a class="btn primary" href="${esc(p.url)}"><span>${esc(p.cta)}</span>${ARROW}</a>
-          ${sourceBtn}
+        <div class="exhibit-lede">
+          <h3>${esc(p.title)}</h3>
+          <p class="tagline">${esc(p.tagline)}</p>
+          ${desc}
+          ${features}
         </div>
-        ${meta}
+        <div class="exhibit-detail">
+          ${pricing}
+          <div class="actions">
+            <a class="btn primary" href="${esc(p.url)}"><span>${esc(p.cta)}</span>${ARROW}</a>
+            ${sourceBtn}
+          </div>
+          ${meta}
+        </div>
+      </div>
       </div>
       ${renderPager(p, all)}
     </article>`;
@@ -328,7 +338,7 @@ function renderChapters(projects) {
       <h2 id="${key}-h">${esc(g.title)} <em>— ${esc(g.subtitle)}.</em></h2>
       <p class="chapter-blurb">${esc(g.blurb)}</p>
     </header>
-    ${list.map((p) => renderExhibit(p, projects)).join('\n')}
+    ${list.map((p, i) => renderExhibit(p, projects, LAYOUTS[i % LAYOUTS.length])).join('\n')}
     ${key === 'work' ? renderBundle() : ''}
   </section>`;
     })
