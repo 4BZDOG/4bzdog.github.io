@@ -129,8 +129,10 @@ export default function maths(host, { reduced }) {
   }
 
   const script = createScript(async ({ sleep }) => {
+    let wait = 500; // the first roll comes soon after arrival, so the reader sees it
     for (;;) {
-      await sleep(3200);
+      await sleep(wait);
+      wait = 3200;
       cells.forEach((c) => c.classList.add('out'));
       seed = 10000 + Math.floor(Math.random() * 89999);
       band = (band + 1) % BANDS.length;
