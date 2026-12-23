@@ -1,10 +1,13 @@
-// Texture layer: animated film grain, scanlined plates and glitch bursts.
-// Decoration only. If anything here throws, the page is unaffected.
+// Texture layer: grain for the plates and capybara silhouettes, scanlined plates and glitch bursts.
+// The page backdrop is ground.js. Decoration only. If anything here throws, the page is unaffected.
 
 const BURST_TARGETS = '.chapter-head h2, .about h2, .toybox-head h2, .log h2';
 
-/** One tile of speckle: half black, half white, each with a random alpha. */
-function makeGrain(size = 160) {
+/**
+ * One tile of speckle: half black, half white, each with a random alpha. It now only feeds the
+ * capybara silhouettes and the plates; the page backdrop is the WebGL ground (ground.js).
+ */
+function makeGrain(size = 256) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
@@ -157,11 +160,6 @@ export default function texture({ reduced } = {}) {
 
   document.documentElement.style.setProperty('--fx-grain', `url(${makeGrain()})`);
   peekCapybaras(isReduced).catch((e) => console.warn('peeking capybaras unavailable', e));
-
-  const layer = document.createElement('div');
-  layer.className = 'fx-grain';
-  layer.setAttribute('aria-hidden', 'true');
-  document.body.append(layer);
 
   for (const frame of document.querySelectorAll('.plate-frame')) {
     const o = document.createElement('div');
