@@ -96,6 +96,18 @@
 
       <div class="hero-foot">
         <p class="lead">I’m David Forbes, and I make games, tools and study guides for the classroom. <em>Some are for fun. Some are for real.</em> All of them run in your browser.</p>
+        <!-- The lucky dip: nav.js fills it in with a random work. Its space is reserved, so nothing moves when it appears. -->
+        <aside class="dip" data-dip aria-label="Lucky dip">
+          <img class="dip-stamp" src="favicon.svg" width="40" height="40" alt="" aria-hidden="true">
+          <p class="dip-eyebrow">Lucky dip</p>
+          <a class="dip-card" data-dip-card href="#catalogue" aria-live="polite">
+            <span class="dip-title" data-dip-title>Fetching…</span>
+            <span class="dip-meta" data-dip-meta></span>
+            <span class="dip-tag" data-dip-tag></span>
+            <span class="dip-go">Open it <span aria-hidden="true">→</span></span>
+          </a>
+          <button class="dip-again" type="button" data-dip-again>Dip again</button>
+        </aside>
       </div>
       <p class="hero-hint" aria-hidden="true"><kbd>Move</kbd> to disturb the letters <span class="sep">·</span> <kbd>Click</kbd> to scatter them <span class="sep">·</span> <kbd>/</kbd> to fetch a project</p>
     </section>

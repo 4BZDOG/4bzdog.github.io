@@ -39,7 +39,58 @@ export default function nav({ reduced } = {}) {
   part('rail', () => buildRail(ctx));
   part('pill', () => buildPill(ctx));
   part('keys', () => bindKeys(ctx));
+  part('dip', () => luckyDip(ctx));
   part('initial', () => setActive(ctx, -1));
+}
+
+/* The lucky dip: the hero's slip of paper names a random work. Its link jumps like Fetch does,
+   and "Dip again" draws another, never the same one twice in a row. Without this module the
+   slip stays invisible, so the reserved space stays empty. */
+function luckyDip(ctx) {
+  const root = document.querySelector('[data-dip]');
+  if (!root) return;
+  const card = root.querySelector('[data-dip-card]');
+  const again = root.querySelector('[data-dip-again]');
+  const title = root.querySelector('[data-dip-title]');
+  const meta = root.querySelector('[data-dip-meta]');
+  const tag = root.querySelector('[data-dip-tag]');
+  if (!card || !again || !title || !meta || !tag) return;
+
+  let last = -1;
+  const draw = () => {
+    let i = Math.floor(Math.random() * ctx.projects.length);
+    if (ctx.projects.length > 1 && i === last) i = (i + 1) % ctx.projects.length;
+    last = i;
+    return ctx.projects[i];
+  };
+  let current = null;
+  const show = (item) => {
+    current = item;
+    card.setAttribute('href', `#${item.id}`);
+    root.style.setProperty('--dip', item.accent);
+    title.textContent = item.title;
+    meta.textContent = [item.kind, item.subject].filter(Boolean).join(' · ');
+    tag.textContent = item.tagline;
+  };
+
+  show(draw());
+  root.classList.add('is-ready');
+
+  card.addEventListener('click', (e) => {
+    if (!current || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    goItem(ctx, current);
+  });
+
+  again.addEventListener('click', () => {
+    root.classList.add('is-out');
+    const swap = () => {
+      show(draw());
+      root.classList.remove('is-out');
+    };
+    if (ctx.reduced) swap();
+    else setTimeout(swap, 180);
+  });
 }
 
 function part(name, fn) {
