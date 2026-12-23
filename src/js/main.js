@@ -217,7 +217,8 @@ async function initHero() {
 
 const KNOWN_SCENES = new Set(['truss', 'terms', 'noise', 'band6', 'maths', 'puzzle', 'sudoku', 'softeng', 'entcomp', 'comptech', 'cluck', 'yatzy', 'constellation']);
 const instances = new Map();
-const visible = new Set();
+const visible = new Set();   // near the screen: loaded, not yet started
+const ready = new Set();     // at least half of the stage on screen: running
 
 async function mountScene(host) {
   if (instances.has(host)) return instances.get(host);
@@ -232,25 +233,37 @@ async function mountScene(host) {
 
 function initScenes() {
   const hosts = document.querySelectorAll('[data-scene]');
-  const io = new IntersectionObserver(
+  // Load each scene shortly before it scrolls in, so it is ready when it arrives.
+  const near = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const host = entry.target;
-        if (entry.isIntersecting) {
-          visible.add(host);
-          mountScene(host).then((s) => visible.has(host) && !document.hidden && s.start());
-        } else {
-          visible.delete(host);
-          instances.get(host)?.then((s) => s.stop());
-        }
+        if (entry.isIntersecting) { visible.add(host); mountScene(host); } else visible.delete(host);
       }
     },
     { rootMargin: '120px 0px' },
   );
-  hosts.forEach((h) => io.observe(h));
+  // Run each scene only once half its stage is on screen. Scenes play their arrival moment on
+  // start, so starting them earlier would let that moment finish before the reader can see it.
+  const onScreen = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const host = entry.target;
+        if (entry.intersectionRatio >= 0.5) {
+          ready.add(host);
+          mountScene(host).then((s) => ready.has(host) && !document.hidden && s.start());
+        } else {
+          ready.delete(host);
+          instances.get(host)?.then((s) => s.stop());
+        }
+      }
+    },
+    { threshold: [0.5] },
+  );
+  hosts.forEach((h) => { near.observe(h); onScreen.observe(h); });
 
   document.addEventListener('visibilitychange', () => {
-    for (const host of visible) instances.get(host)?.then((s) => (document.hidden ? s.stop() : s.start()));
+    for (const host of ready) instances.get(host)?.then((s) => (document.hidden ? s.stop() : s.start()));
   });
 }
 
