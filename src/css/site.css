@@ -864,8 +864,11 @@ kbd {
 .sd-paper {
   position: absolute;
   inset: 7% 5% -2%;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "head" "tabs" "board" "foot";
+  column-gap: 2cqi;
   padding: 3.6cqh 4cqi 0;
   background: #fdfcf7;
   color: #1f1d1a;
@@ -874,14 +877,14 @@ kbd {
   transform: rotate(0.5deg);
   font-size: max(9px, 2cqi);
 }
-.sd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 2cqi; padding-bottom: 1.2cqh; border-bottom: 2px solid #1f1d1a; }
+.sd-head { grid-area: head; display: flex; align-items: flex-start; justify-content: space-between; gap: 2cqi; padding-bottom: 1.2cqh; border-bottom: 2px solid #1f1d1a; }
 .sd-title { font: 800 max(13px, 3.2cqi)/1 var(--sans); letter-spacing: -0.02em; }
 .sd-sub { margin-top: 0.5em; font: 600 max(7px, 1.4cqi)/1.3 var(--mono); letter-spacing: 0.1em; color: #6b6558; }
 .sd-pill { padding: 0.35em 0.8em; border-radius: 999px; background: #eef7d2; border: 1px solid #c9e58f; color: #3d5a0f; font: 700 max(8px, 1.6cqi)/1 var(--sans); white-space: nowrap; }
-.sd-tabs { display: flex; gap: 0.5em; margin: 1.2cqh 0 1.4cqh; }
+.sd-tabs { grid-area: tabs; display: flex; flex-wrap: wrap; gap: 0.5em; margin: 1.2cqh 0 1.4cqh; }
 .sd-tabs span { padding: 0.35em 0.8em; border-radius: 999px; font: 600 max(8px, 1.45cqi)/1 var(--sans); background: #f0ede6; color: #8a857a; transition: background-color 0.3s, color 0.3s; }
 .sd-tabs span.on { background: #1f1d1a; color: #fff; }
-.sd-wrap { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.sd-wrap { grid-area: board; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; }
 .sd-board { box-sizing: border-box; height: min(calc(100% - 9cqh), 84cqi); aspect-ratio: 1; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); border: 2px solid #1f1d1a; background: #fff; }
 .sd-cell { display: grid; place-items: center; font: 500 max(8px, 4.8cqh)/1 var(--sans); color: #1f1d1a; border-right: 1px solid #c9c3b5; border-bottom: 1px solid #c9c3b5; transition: background-color 0.3s, opacity 0.35s, color 0.3s; }
 .sd-cell:nth-child(9n) { border-right: 0; }
@@ -899,10 +902,23 @@ kbd {
 .sd-cell.off { opacity: 0; }
 .sd-board.gen .sd-cell { color: #b9b3a6; }
 .sd-board.done .sd-cell.p { color: #1f1d1a; }
-.sd-stamp { position: absolute; right: 6%; bottom: 6%; padding: 0.45em 0.9em; border-radius: 999px; background: #1f1d1a; color: #b8e35a; font: 800 max(9px, 2.2cqi)/1 var(--sans); letter-spacing: 0.04em; opacity: 0; transform: rotate(-8deg) scale(0.7); transition: opacity 0.3s, transform 0.35s var(--ease); pointer-events: none; }
+.sd-stamp { flex: none; padding: 0.45em 0.9em; border-radius: 999px; background: #1f1d1a; color: #b8e35a; font: 800 max(9px, 2.2cqi)/1 var(--sans); letter-spacing: 0.04em; opacity: 0; transform: rotate(-8deg) scale(0.7); transition: opacity 0.3s, transform 0.35s var(--ease); pointer-events: none; }
 .sd-stamp.on { opacity: 1; transform: rotate(-8deg) scale(1); }
+.sd-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 2cqi; padding: 1.2cqh 0 2cqh; }
+.sd-note { min-height: 2.7em; font: 600 max(9px, 2cqi)/1.35 var(--sans); color: #4b4637; text-wrap: pretty; }
 @container (max-width: 420px) {
   .sd-tabs { display: none; }
+}
+/* On a wide stage the board takes the full height on the left. The title, tabs and live note sit in a column on the right. */
+@container (min-width: 700px) {
+  .sd-paper {
+    grid-template-columns: minmax(0, 1fr) 30cqi;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "board head" "board tabs" "board foot";
+  }
+  .sd-board { width: min(84cqh, 47cqi); height: min(84cqh, 47cqi); }
+  .sd-foot { align-self: end; flex-direction: column; align-items: flex-start; gap: 1.6cqh; padding-bottom: 3cqh; }
+  .sd-note { min-height: 0; font-size: max(10px, 2.3cqi); }
 }
 
 /* ---------- Software Engineering Notes */

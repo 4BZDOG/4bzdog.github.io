@@ -31,6 +31,15 @@ const PEERS = Array.from({ length: 81 }, (_, i) => {
   return out;
 });
 
+/** Digits that could still go in cell i, given the digits already placed in state. */
+function options(state, i) {
+  const used = new Set();
+  PEERS[i].forEach((j) => { if (state[j]) used.add(state[j]); });
+  const out = [];
+  for (let d = 1; d <= 9; d++) if (!used.has(d)) out.push(d);
+  return out;
+}
+
 /** A random full grid: backtracking over shuffled digits. */
 function randomSolution(rand) {
   const g = new Array(81).fill(0);
@@ -161,9 +170,12 @@ export default function sudoku(host, { reduced, seed }) {
     board.append(s);
     return s;
   });
+  const note = el('div', 'sd-note');
   const stamp = el('div', 'sd-stamp', '✓ Solved');
-  wrap.append(board, stamp);
-  paper.append(head, tabs, wrap);
+  const foot = el('div', 'sd-foot');
+  foot.append(note, stamp);
+  wrap.append(board);
+  paper.append(head, tabs, wrap, foot);
   host.append(paper);
 
   let hot = -1;
@@ -180,6 +192,7 @@ export default function sudoku(host, { reduced, seed }) {
     pill.textContent = level.name;
     setTab(0);
     stamp.classList.remove('on');
+    note.textContent = '';
     board.classList.remove('done', 'gen');
     hot = -1;
     cells.forEach((c) => { c.classList.remove(...STATE); c.textContent = ''; });
@@ -217,6 +230,7 @@ export default function sudoku(host, { reduced, seed }) {
       const { puzzle, solution, removed } = generate(level, Math.random);
 
       // Generating: digits churn, the solution settles, then the clues fade out.
+      note.textContent = 'Building a new puzzle from a full, valid grid.';
       board.classList.add('gen');
       for (let k = 0; k < 6; k++) {
         cells.forEach((c) => (c.textContent = String(1 + Math.floor(Math.random() * 9))));
@@ -233,14 +247,21 @@ export default function sudoku(host, { reduced, seed }) {
       await sleep(360);
       removed.forEach((i) => (cells[i].textContent = ''));
       puzzle.forEach((d, i) => { if (d) cells[i].classList.add('g'); });
+      note.textContent = 'Clues removed. Each puzzle keeps exactly one solution.';
 
-      // Solving: most constrained cell first, pencilled in blue with its lines lit.
+      // Solving: most constrained cell first, pencilled in blue with its lines lit. The note says
+      // how many digits could go there and which one does, so each step can be followed.
       const state = puzzle.slice();
-      const step = 7000 / removed.length;
+      const step = 300;
       for (let n = 0; n < removed.length; n++) {
         const i = mostConstrained(state, Math.random);
-        state[i] = solution[i];
-        paint(i, solution[i], 'p');
+        const opts = options(state, i);
+        const d = solution[i];
+        note.textContent = `Row ${ROW(i) + 1}, column ${COL(i) + 1}: ${
+          opts.length === 1 ? `only ${d} fits.` : `${opts.length} digits are possible, and ${d} is the one that fits.`
+        }`;
+        state[i] = d;
+        paint(i, d, 'p');
         light(i);
         await sleep(step);
       }
@@ -248,8 +269,9 @@ export default function sudoku(host, { reduced, seed }) {
       unlight();
       board.classList.add('done');
       setTab(1);
+      note.textContent = 'Solved. Every row, column and box now holds 1 to 9.';
       stamp.classList.add('on');
-      await sleep(2000);
+      await sleep(2400);
     }
   });
 
@@ -269,6 +291,7 @@ export default function sudoku(host, { reduced, seed }) {
       if (n === half - 1) light(i);
     }
     setTab(0);
+    note.textContent = 'Half the gaps are filled in, with the last digit placed lit.';
   }
 
   return {
