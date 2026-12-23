@@ -131,7 +131,6 @@ function compile(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
   return s;
 }
 
@@ -143,17 +142,40 @@ export default function ground({ reduced } = {}) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return; // no WebGL: the static backdrop stays
 
-  let prog;
-  try {
-    prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  } catch (e) {
-    console.warn('ground shader unavailable', e);
-    return;
-  }
+  // Set up once the page is idle, so the shader work never holds up load or the first paint.
+  const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 400));
+  const begin = () => setup(gl, canvas, isReduced);
+  if (document.readyState === 'complete') whenIdle(begin);
+  else addEventListener('load', () => whenIdle(begin), { once: true });
+}
+
+function setup(gl, canvas, isReduced) {
+  const prog = gl.createProgram();
+  const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  // Where the driver compiles in parallel, poll for completion rather than block the main thread on it.
+  const par = gl.getExtension('KHR_parallel_shader_compile');
+  const deadline = performance.now() + 5000;
+  const ready = () => !par || gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR);
+  const poll = () => {
+    if (ready()) {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS) || !gl.getShaderParameter(vs, gl.COMPILE_STATUS) || !gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+        console.warn('ground shader unavailable', gl.getProgramInfoLog(prog) || gl.getShaderInfoLog(fs));
+        return;
+      }
+      run(gl, canvas, prog, isReduced);
+      return;
+    }
+    if (performance.now() > deadline) { console.warn('ground shader still compiling; static backdrop kept'); return; }
+    requestAnimationFrame(poll);
+  };
+  poll();
+}
+
+function run(gl, canvas, prog, isReduced) {
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -164,15 +186,20 @@ export default function ground({ reduced } = {}) {
   const names = ['uRes', 'uDpr', 'uTime', 'uFrame', 'uScroll', 'uPtr', 'uPtrOn', 'uAccent', 'uWarm', 'uSettle', 'uShapeBox', 'uShape', 'uBase', 'uNear', 'uSparkle', 'uReach', 'uLift'];
   const U = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)]));
 
-  // The outline, uploaded once.
+  // The outline's texture is uploaded the first time the capybara settles, not at load.
   const tex = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outlineCanvas());
+  let shapeReady = false;
+  const ensureShape = () => {
+    if (shapeReady) return;
+    shapeReady = true;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outlineCanvas());
+  };
   gl.uniform1i(U.uShape, 0);
   gl.uniform3fv(U.uWarm, WARM);
   gl.uniform1f(U.uBase, P.base);
@@ -270,7 +297,7 @@ export default function ground({ reduced } = {}) {
 
     // The outline: after 8s with no pointer, rise over 2.5s, hold 4s, then let go over 2.5s.
     if (P.settle && !state.settled) {
-      if (state.settleStart === null && now - state.lastMove > IDLE_MS) state.settleStart = now;
+      if (state.settleStart === null && now - state.lastMove > IDLE_MS) { state.settleStart = now; ensureShape(); }
       if (state.settleStart !== null) {
         const s = (now - state.settleStart) / 1000;
         const env = s < 2.5 ? s / 2.5 : s < 6.5 ? 1 : s < 9 ? 1 - (s - 6.5) / 2.5 : 0;
@@ -330,14 +357,10 @@ export default function ground({ reduced } = {}) {
   });
 
   // Draw the first frame while the canvas is still detached, so nothing black is ever shown,
-  // then attach it. This runs after load, so it never holds up the first paint.
-  const begin = () => {
-    layout();
-    pickAccent();
-    draw(performance.now());
-    document.body.prepend(canvas);
-    start();
-  };
-  if (document.readyState === 'complete') requestAnimationFrame(begin);
-  else addEventListener('load', () => requestAnimationFrame(begin), { once: true });
+  // then attach it.
+  layout();
+  pickAccent();
+  draw(performance.now());
+  document.body.prepend(canvas);
+  start();
 }

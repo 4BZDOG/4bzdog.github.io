@@ -41,23 +41,69 @@ const YUZU = [64.5, 14.4]; // the yuzu's centre, in the drawing's own units
 const YUZU_GAP = 6.6; // the body is cut back this far round the yuzu, leaving a thin dark gap
 
 async function peekCapybaras(reduced) {
+  const cards = [...document.querySelectorAll('article.exhibit')];
+  const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+  const eye = () => {
+    const e = el('div', 'peek-eye');
+    e.append(el('div', 'peek-pupil'), el('div', 'peek-glint'), el('div', 'peek-lid'));
+    return e;
+  };
+  cards.forEach((card, i) => {
+    const gag = PEEK_GAGS[i % PEEK_GAGS.length];
+    const box = el('div', `peek peek-${gag}`);
+    box.setAttribute('aria-hidden', 'true');
+    const b = el('div', 'peek-body');
+    b.append(el('div', 'peek-sil'), el('div', 'peek-fruit'), el('div', 'peek-leaf'));
+    b.append(gag === 'doze' ? el('div', 'peek-shut') : eye());
+    box.append(b);
+    card.prepend(box);
+    if (gag === 'over' || gag === 'lean') {
+      // The paws are not clipped by the room, so they sit in front of the card's top edge.
+      const paws = el('div', `peek-paws peek-${gag}`);
+      paws.setAttribute('aria-hidden', 'true');
+      paws.append(el('div', 'peek-paw peek-paw-a'), el('div', 'peek-paw peek-paw-b'));
+      card.prepend(paws);
+    }
+  });
+
+  // The masks are the heavy part (large canvases and PNG encoding), so they are made once, when a card
+  // is about to come on screen, and never during first paint.
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    buildMasks().catch((e) => console.warn('peeking capybara masks unavailable', e));
+  }, { rootMargin: '200% 0px' });
+  cards.forEach((c) => near.observe(c));
+
+  if (!reduced) trackGaze();
+}
+
+// The mascot's outline, as alpha masks: the body (with the eye socket cut out, or not, for the sleeper),
+// the yuzu and its leaf on their own layers. Scale matches --s in texture.css, so the masks are only as
+// fine as the screen can show.
+async function buildMasks() {
   const { paint, paintFruitOnly, REST, PAD, VIEW_W, VIEW_H } = await import('./capybara.js');
-  const k = 14;
+  const unit = Math.min(13, Math.max(5.2, 0.0085 * innerWidth));
+  const k = Math.min(14, Math.ceil(unit * (devicePixelRatio || 1)));
   const w = Math.round(VIEW_W * k);
   const h = Math.round(VIEW_H * k);
   const canvas = () => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const inView = (g) => g.setTransform(k, 0, 0, k, PAD.left * k, PAD.top * k);
-  const png = (c) => `url(${c.toDataURL('image/png')})`;
   const root = document.documentElement.style;
 
-  // The yuzu and leaf, alone; then split by colour: green is the leaf, the rest is the yuzu.
+  // The yuzu and leaf, alone; then split by colour: green is the leaf, the rest is the yuzu. Only a box
+  // around them is split (drawing units 54 to 75 across, 3 to 23 down, which holds both with margin).
   const fruit = canvas();
   paintFruitOnly(fruit.getContext('2d'), { ...REST, fruit: 'rgb(255, 176, 64)' });
-  const src = fruit.getContext('2d').getImageData(0, 0, w, h).data;
   const leaf = canvas();
   const yuzu = canvas();
-  const leafPx = leaf.getContext('2d').createImageData(w, h);
-  const yuzuPx = yuzu.getContext('2d').createImageData(w, h);
+  const bx = Math.floor((54 + PAD.left) * k);
+  const by = Math.floor((3 + PAD.top) * k);
+  const bw = Math.ceil((75 + PAD.left) * k) - bx;
+  const bh = Math.ceil((23 + PAD.top) * k) - by;
+  const src = fruit.getContext('2d').getImageData(bx, by, bw, bh).data;
+  const leafPx = new ImageData(bw, bh);
+  const yuzuPx = new ImageData(bw, bh);
   for (let i = 0; i < src.length; i += 4) {
     const a = src[i + 3];
     if (!a) continue;
@@ -66,10 +112,8 @@ async function peekCapybaras(reduced) {
     out[i] = out[i + 1] = out[i + 2] = 255;
     out[i + 3] = a;
   }
-  leaf.getContext('2d').putImageData(leafPx, 0, 0);
-  yuzu.getContext('2d').putImageData(yuzuPx, 0, 0);
-  root.setProperty('--capy-leaf', png(leaf));
-  root.setProperty('--capy-fruit', png(yuzu));
+  leaf.getContext('2d').putImageData(leafPx, bx, by);
+  yuzu.getContext('2d').putImageData(yuzuPx, bx, by);
 
   // The body. Its three small whisker spots are painted at a part alpha, which reads as a notch
   // in the silhouette, so they are made solid. The yuzu leaves the body; the eye and nostril are
@@ -99,48 +143,37 @@ async function peekCapybaras(reduced) {
     g.stroke();
     return c;
   };
-  root.setProperty('--capy-mask', png(body(true)));
-  root.setProperty('--capy-mask-shut', png(body(false)));
 
-  const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
-  const eye = () => {
-    const e = el('div', 'peek-eye');
-    e.append(el('div', 'peek-pupil'), el('div', 'peek-glint'), el('div', 'peek-lid'));
-    return e;
-  };
-  document.querySelectorAll('article.exhibit').forEach((card, i) => {
-    const gag = PEEK_GAGS[i % PEEK_GAGS.length];
-    const box = el('div', `peek peek-${gag}`);
-    box.setAttribute('aria-hidden', 'true');
-    const b = el('div', 'peek-body');
-    b.append(el('div', 'peek-sil'), el('div', 'peek-fruit'), el('div', 'peek-leaf'));
-    b.append(gag === 'doze' ? el('div', 'peek-shut') : eye());
-    box.append(b);
-    card.prepend(box);
-    if (gag === 'over' || gag === 'lean') {
-      // The paws are not clipped by the room, so they sit in front of the card's top edge.
-      const paws = el('div', `peek-paws peek-${gag}`);
-      paws.setAttribute('aria-hidden', 'true');
-      paws.append(el('div', 'peek-paw peek-paw-a'), el('div', 'peek-paw peek-paw-b'));
-      card.prepend(paws);
-    }
-  });
-
-  if (!reduced) trackGaze();
+  // Encoded off the main thread, as blobs, rather than as synchronous data URLs.
+  const url = (c) => new Promise((ok, bad) => c.toBlob((b) => (b ? ok(`url(${URL.createObjectURL(b)})`) : bad(new Error('png encode failed'))), 'image/png'));
+  const [leafUrl, fruitUrl, maskUrl, shutUrl] = await Promise.all([url(leaf), url(yuzu), url(body(true)), url(body(false))]);
+  root.setProperty('--capy-leaf', leafUrl);
+  root.setProperty('--capy-fruit', fruitUrl);
+  root.setProperty('--capy-mask', maskUrl);
+  root.setProperty('--capy-mask-shut', shutUrl);
 }
 
-// The pupils look at the pointer. They rest looking down at the card.
+// The pupils look at the pointer. They rest looking down at the card. Only eyes near the screen are
+// aimed, and all their positions are read before any is written, so the page lays out once a frame.
 function trackGaze() {
   let x = null;
   let y = null;
   let queued = false;
+  const near = new Set();
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) (e.isIntersecting ? near.add(e.target) : near.delete(e.target));
+  }, { rootMargin: '120px 0px' });
+  document.querySelectorAll('.peek-eye').forEach((e) => watch.observe(e));
   const aim = () => {
     queued = false;
-    for (const eye of document.querySelectorAll('.peek-eye')) {
+    const spots = [];
+    for (const eye of near) {
       const r = eye.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) continue;
-      const dx = x - (r.left + r.width / 2);
-      const dy = y - (r.top + r.height / 2);
+      spots.push([eye, r.left + r.width / 2, r.top + r.height / 2]);
+    }
+    for (const [eye, cx, cy] of spots) {
+      const dx = x - cx;
+      const dy = y - cy;
       const d = Math.hypot(dx, dy) || 1;
       const reach = Math.min(1, d / 320);
       eye.style.setProperty('--gx', ((dx / d) * reach).toFixed(3));

@@ -10,10 +10,6 @@
   initial-value: #ece6d8;
 }
 
-:root {
-  --drift: 0px;
-}
-
 /* ------------------------------------------------------------------ scroll progress */
 
 .mo-progress {
@@ -142,17 +138,6 @@
   font: 500 var(--text-sm)/1 var(--sans);
   letter-spacing: 0;
   color: var(--dim);
-}
-
-/* ------------------------------------------------------------------ atmosphere drift */
-
-/* motion.js sets --drift (0 to 32px). The grid repeats every 32px, so the drift loops seamlessly. */
-body::before {
-  background-position:
-    0 0, 0 0, 0 0,
-    0 var(--drift, 0px),
-    var(--drift, 0px) 0,
-    0 0;
 }
 
 /* ------------------------------------------------------------------ plate breathing */
