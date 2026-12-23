@@ -322,8 +322,11 @@ export default async function toybox({ reduced }) {
     }
     const rowH = rows.map((r) => Math.max(...r.map((b) => b.hh * 2)));
     const total = rowH.reduce((a, h) => a + h, 0) + gap * (rows.length - 1);
-    if (total + 64 > floorY) { stage.style.height = `${Math.ceil(total + 76)}px`; return; }
-    let y = (floorY - total) / 2;
+    // Too tall for the stage: grow the stage and lay the grid out from the top in this same pass.
+    // Returning early here left every block where it started, off the canvas, on narrow screens.
+    const overflow = total + 64 > floorY;
+    if (overflow) stage.style.height = `${Math.ceil(total + 76)}px`;
+    let y = overflow ? 32 : (floorY - total) / 2;
     rows.forEach((r, i) => {
       const rw = r.reduce((a, b) => a + b.hw * 2, 0) + gap * (r.length - 1);
       let x0 = (W - rw) / 2;
