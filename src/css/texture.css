@@ -6,7 +6,10 @@
    ========================================================================== */
 
 :root {
-  --fx-grain: none;
+  /* Film grain for the plates and the peeking silhouettes: black and white speckle, with its alpha
+     from a second channel of the same noise. It is drawn once per element, stretched to fill it,
+     so it never repeats (the old 256px random tile showed a repeat inside every silhouette). */
+  --fx-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cfilter id='g' filterUnits='userSpaceOnUse' x='0' y='0' width='1000' height='1000'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1' result='lum'/%3E%3CfeComponentTransfer in='lum' result='bw'%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0' result='a0'/%3E%3CfeComponentTransfer in='a0' result='al'%3E%3CfeFuncA type='linear' slope='.6'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='bw' in2='al' operator='in'/%3E%3C/filter%3E%3Crect width='1000' height='1000' filter='url(%23g)'/%3E%3C/svg%3E");
   /* One unit of the capybara's own drawing, in px: its head is about 38 units wide. */
   --s: clamp(5.2px, 0.85vw, 13px);
   /* The room above each card: the head stands in it, chin on the rim. The cards take this as their top margin. */
@@ -27,9 +30,6 @@ body::after { display: none; }
   z-index: -2;
   pointer-events: none;
 }
-
-/* The grain tile below is only for the capybara silhouettes and the plates. Its size is large
-   enough that no single repeat is visible inside one of them. */
 
 
 /* ------------------------------------------------------------------ frosted glass */
@@ -52,7 +52,7 @@ body::after { display: none; }
   mix-blend-mode: overlay;
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 4px),
-    var(--fx-grain) 0 0 / 256px 256px;
+    var(--fx-grain) 0 0 / 100% 100% no-repeat;
 }
 .fx-plate::after {
   content: '';
@@ -142,7 +142,7 @@ body::after { display: none; }
   position: absolute;
   inset: 0;
   background:
-    var(--fx-grain) 0 0 / 256px 256px,
+    var(--fx-grain) 0 0 / 100% 100% no-repeat,
     var(--fill);
   -webkit-mask: var(--m, var(--capy-mask)) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 2%, #000 30%);
   -webkit-mask-composite: source-in;
@@ -205,8 +205,10 @@ body::after { display: none; }
 .peek-lid {
   position: absolute;
   inset: 0;
+  /* A neutral veil quiets the grain, so the lid reads as a lid against the body's speckle. */
   background:
-    var(--fx-grain) calc(-89.5 * var(--s)) calc(-38.9 * var(--s)) / 256px 256px,
+    linear-gradient(rgba(100, 100, 100, 0.42), rgba(100, 100, 100, 0.42)),
+    var(--fx-grain) calc(-89.5 * var(--s)) calc(-38.9 * var(--s)) / calc(138 * var(--s)) calc(82 * var(--s)) no-repeat,
     var(--fill);
   clip-path: inset(0 0 70% 0);
   animation: peek-blink 6s ease-in-out infinite;
@@ -257,7 +259,7 @@ body::after { display: none; }
   position: absolute;
   inset: 0;
   background:
-    var(--fx-grain) 0 0 / 256px 256px,
+    var(--fx-grain) 0 0 / 100% 100% no-repeat,
     var(--fill);
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2036'%3E%3Cellipse%20cx='22'%20cy='22'%20rx='19'%20ry='13'/%3E%3Cellipse%20cx='9'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='19.5'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='30'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='40.5'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2036'%3E%3Cellipse%20cx='22'%20cy='22'%20rx='19'%20ry='13'/%3E%3Cellipse%20cx='9'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='19.5'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='30'%20cy='6'%20rx='4.6'%20ry='4.6'/%3E%3Cellipse%20cx='40.5'%20cy='8'%20rx='4.6'%20ry='4.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
