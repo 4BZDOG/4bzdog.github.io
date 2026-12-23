@@ -53,7 +53,8 @@ body {
   min-height: 100svh;
 }
 
-/* Atmosphere: engineering-paper grid, a low aurora, and film grain. */
+/* Atmosphere: a low aurora on the ground. The WebGL ground (ground.js) draws over it when it can;
+   otherwise this stays as the static backdrop. No grid: a regular lattice reads as tiling. */
 body::before {
   content: '';
   position: fixed;
@@ -61,11 +62,7 @@ body::before {
   z-index: -2;
   background:
     radial-gradient(70vw 40vw at 50% -12%, rgba(237, 235, 230, 0.06), transparent 70%),
-    linear-gradient(rgba(236, 230, 216, 0.035) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, rgba(236, 230, 216, 0.035) 1px, transparent 1px) 0 0 / 32px 32px,
     var(--bg);
-  -webkit-mask-image: linear-gradient(#000 0 60%, rgba(0, 0, 0, 0.55));
-  mask-image: linear-gradient(#000 0 60%, rgba(0, 0, 0, 0.55));
 }
 body::after {
   content: '';

@@ -17,7 +17,7 @@ import { paint, REST, PAD, VIEW_W, VIEW_H } from './capybara.js';
 
 // The look, as knobs on one shader. Tuned against full-size screenshots: 'base' and 'near' are
 // the grain's strength away from and at the pointer; 'reach' is the parting radius, in CSS px.
-const P = { speed: 1, base: 1.0, near: 0.2, sparkle: 1, reach: 150, lift: 0.05, settle: true };
+const P = { speed: 1, base: 1.0, near: 0.2, sparkle: 1, reach: 150, lift: 0.08, settle: true };
 
 const FPS_BUSY = 30; // while the pointer, the light or the outline is moving
 const FPS_IDLE = 12; // the light alone drifts so slowly that 12 frames a second is smooth
@@ -78,14 +78,8 @@ void main() {
   vec3 col = vec3(11.0, 11.0, 12.0) / 255.0;
   vec2 cA = vec2(0.72 * aspect + 0.14 * aspect * sin(t * 0.021), 0.22 + 0.07 * sin(t * 0.034 + 1.1));
   vec2 cB = vec2(0.18 * aspect + 0.12 * aspect * cos(t * 0.017), 0.92 + 0.05 * cos(t * 0.027));
-  col += uAccent * pool(p, cA, 0.62) * uLift;
+  col += uAccent * pool(p, cA, 0.8) * uLift;
   col += uWarm * pool(p, cB, 0.7) * uLift * 0.6;
-
-  // The engineering-paper grid, faded towards the foot of the page as before.
-  vec2 g = mod(css, 32.0);
-  vec2 gd = min(g, 32.0 - g);
-  float line = 1.0 - smoothstep(0.4, 1.4, min(gd.x, gd.y));
-  col += vec3(236.0, 230.0, 216.0) / 255.0 * line * 0.024 * mix(1.0, 0.55, smoothstep(0.6, 1.0, uv.y));
 
   // Pointer: a lamp that lifts the light, and parts or reveals the grain.
   float d = length(css - uPtr);
@@ -93,11 +87,13 @@ void main() {
   col += uAccent * near * uLift * 0.7;
 
   // Grain. Tooth is anchored to the page (it scrolls with it); sparkle re-rolls each step.
-  // Speckle is one CSS pixel, as the old tile was, so it looks the same on every screen.
-  float tooth = hash12(floor(css + vec2(0.0, uScroll))) - 0.5;
-  float spark = hash12(floor(css) + vec2(uFrame * 71.3, uFrame * 43.7)) - 0.5;
+  // Speckle is one device pixel, so it stays fine on every screen. A regular grid or tile would show
+  // as a repeat, so there is no lattice anywhere in the ground.
+  vec2 devPx = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  float tooth = hash12(floor(devPx + vec2(0.0, uScroll * uDpr))) - 0.5;
+  float spark = hash12(floor(gl_FragCoord.xy) + vec2(uFrame * 71.3, uFrame * 43.7)) - 0.5;
   float amt = mix(uBase, uNear, near);
-  col += (tooth * 0.060 + spark * 0.080 * uSparkle) * amt;
+  col += (tooth * 0.045 + spark * 0.055 * uSparkle) * amt;
 
   // The capybara's outline: the grain gathers into it.
   vec2 sp = (css - uShapeBox.xy) / uShapeBox.zw;
