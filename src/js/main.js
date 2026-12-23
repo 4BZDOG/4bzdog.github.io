@@ -333,13 +333,20 @@ function initTopbar() {
   }
 }
 
-// Optional layers: if one fails to load, the page still works.
-import('./motion.js').then((m) => m.default({ reduced })).catch((e) => console.warn('motion layer unavailable', e));
-import('./ground.js').then((m) => m.default({ reduced })).catch((e) => console.warn('ground unavailable', e));
-import('./texture.js').then((m) => m.default({ reduced })).catch((e) => console.warn('texture layer unavailable', e));
-import('./nav.js').then((m) => m.default({ reduced })).catch((e) => console.warn('navigation layer unavailable', e));
-import('./capybara.js').then((m) => m.default({ reduced })).catch((e) => console.warn('mascot unavailable', e));
-import('./toybox.js').then((m) => m.default({ reduced })).catch((e) => console.warn('toybox unavailable', e));
+// Optional layers: if one fails to load, the page still works. They start once the page has
+// loaded, so the first paint and the lead paragraph get the phone's bandwidth and main thread.
+// Measured on a throttled phone: the layers were downloading and evaluating at the same moment
+// as the lead's font, and that pushed the first paint back.
+function startLayers() {
+  import('./motion.js').then((m) => m.default({ reduced })).catch((e) => console.warn('motion layer unavailable', e));
+  import('./ground.js').then((m) => m.default({ reduced })).catch((e) => console.warn('ground unavailable', e));
+  import('./texture.js').then((m) => m.default({ reduced })).catch((e) => console.warn('texture layer unavailable', e));
+  import('./nav.js').then((m) => m.default({ reduced })).catch((e) => console.warn('navigation layer unavailable', e));
+  import('./capybara.js').then((m) => m.default({ reduced })).catch((e) => console.warn('mascot unavailable', e));
+  import('./toybox.js').then((m) => m.default({ reduced })).catch((e) => console.warn('toybox unavailable', e));
+}
+if (document.readyState === 'complete') startLayers();
+else window.addEventListener('load', startLayers, { once: true });
 
 initReveal();
 initTopbar();
