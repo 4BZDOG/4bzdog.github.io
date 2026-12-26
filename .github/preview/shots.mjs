@@ -8,7 +8,7 @@ await new Promise((r) => setTimeout(r, 1500));
 const report = [];
 const sizes = { desktop: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 for (const [engine, type] of [['chromium', chromium], ['webkit', webkit], ['firefox', firefox]]) {
-  const browser = await type.launch();
+  const browser = await type.launch(engine === 'chromium' ? { channel: 'chromium' } : {});
   for (const [size, base] of Object.entries(sizes)) {
     for (const { name, port } of servers) {
       if (engine !== 'chromium' && name === 'before') continue;
