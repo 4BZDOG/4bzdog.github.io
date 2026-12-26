@@ -3,7 +3,7 @@ on:
   push:
     branches: [liquid-glass]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -18,5 +18,12 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: cp .github/preview/shots.mjs ./shots.mjs && node shots.mjs
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots, retention-days: 5 }
+      - name: Put the pictures on their own branch
+        run: |
+          mv shots /tmp/shots
+          git checkout --orphan liquid-glass-shots
+          git rm -rfq .
+          cp /tmp/shots/* .
+          git add -- *.png report.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Screenshots for the Liquid Glass pull request"
+          git push -f origin liquid-glass-shots
