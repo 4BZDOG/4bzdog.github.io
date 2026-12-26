@@ -69,7 +69,7 @@ Add `"pricing": {"model": "free", "note": "…"}` for a Free badge, or `{"model"
 
 ### Motion, the toybox and getting around
 
-Four optional layers sit on top of the page. If any of them fails to load, the page still works.
+Five optional layers sit on top of the page. If any of them fails to load, the page still works.
 
 | File | What it does |
 |---|---|
@@ -77,6 +77,7 @@ Four optional layers sit on top of the page. If any of them fails to load, the p
 | `src/js/toybox.js`, `src/css/toybox.css` | The Toybox: every project is a block in a small 2D rigid-body world. Drag, fling, shake or reset them, and tap one to jump to its plate. Touch-safe, keyboard reachable through a hidden link list, and a static grid under reduced motion |
 | `src/js/nav.js`, `src/css/nav.css` | Getting around: **Fetch**, a quick-jump palette (press `/` or Ctrl/Cmd+K, or use the Fetch button), a wayfinder rail of ticks down the right edge on desktop, and a now-viewing pill with previous and next. `j` / `k` step between plates. On a phone, Fetch opens as a bottom sheet |
 | `src/js/capybara.js`, `src/css/capybara.css` | The capybara: a small jointed figure, drawn with canvas paths, with a yuzu on its head (tinted with the project on screen). It ambles along the top of the window as the scroll-progress marker, planting each foot, bounds along with dust on a fast scroll and swings round when it changes direction. Resting, it settles into a loaf and nibbles grass, sniffs, looks about, tosses and catches its fruit, flaps its ears, stretches, yawns and dozes off; birds (blue tit, robin, canary) and a butterfly drop in. At the bottom of the page it soaks in a steaming hot spring, and shakes itself dry on the way out. A fast scroll startles it awake; hovering pets it, or makes it popcorn if it was asleep. Clicking squeaks, tosses the fruit and opens Fetch. Actions set targets for the joints in `REST`, which ease towards them, so any action can be interrupted. One requestAnimationFrame loop runs only while something moves and stops once it is asleep, and reduced motion gets one still frame |
+| `src/js/glass.js`, `src/css/glass.css` | Liquid Glass on the floating navigation: the top bar capsules, the now-viewing pill and the Fetch button and palette. A frosted pane everywhere; Chromium on a desktop also refracts through a vendored copy of [glascii](https://github.com/myalydev/glascii) (MIT). Solid surfaces stay where `backdrop-filter` is missing or reduced transparency or more contrast is asked for |
 
 All of them are generated from the same project list as the rest of the page, so new repos join the marquee, the toybox and Fetch automatically. Without JavaScript, the index near the top and the previous / next links under every plate still get you everywhere.
 

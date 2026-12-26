@@ -341,7 +341,13 @@ function startLayers() {
   import('./motion.js').then((m) => m.default({ reduced })).catch((e) => console.warn('motion layer unavailable', e));
   import('./ground.js').then((m) => m.default({ reduced })).catch((e) => console.warn('ground unavailable', e));
   import('./texture.js').then((m) => m.default({ reduced })).catch((e) => console.warn('texture layer unavailable', e));
-  import('./nav.js').then((m) => m.default({ reduced })).catch((e) => console.warn('navigation layer unavailable', e));
+  import('./nav.js')
+    .then((m) => m.default({ reduced }))
+    .catch((e) => console.warn('navigation layer unavailable', e))
+    // After nav.js, which builds the floating controls the glass goes on.
+    .then(() => import('./glass.js'))
+    .then((m) => m.default())
+    .catch((e) => console.warn('glass layer unavailable', e));
   import('./capybara.js').then((m) => m.default({ reduced })).catch((e) => console.warn('mascot unavailable', e));
   import('./toybox.js').then((m) => m.default({ reduced })).catch((e) => console.warn('toybox unavailable', e));
 }
