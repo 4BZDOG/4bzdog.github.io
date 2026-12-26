@@ -42,7 +42,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit], ['fire
       await page.waitForTimeout(1200);
       await shot('4-fetch');
       const info = await page.evaluate(() => ({ glass: document.documentElement.classList.contains('glass'),
-        pill: getComputedStyle(document.querySelector('.nv-pill')).backdropFilter, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+        pill: getComputedStyle(document.querySelector('.nv-pill')).backdropFilter, lensed: document.querySelector('.nv-pill').style.backdropFilter.includes('url'), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
       report.push({ tag, ...info, errors: errors.slice(0, 6) });
       await ctx.close();
     }
@@ -50,8 +50,8 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit], ['fire
   if (engine === 'chromium') {
     // Reduced transparency must leave the solid surfaces; scrolling cost on a slowed CPU.
     for (const { name, port } of servers) {
-      for (const transparency of ['no-preference', 'reduce']) {
-        const ctx = await browser.newContext(sizes.phone);
+      for (const [transparency, device] of [['no-preference', 'phone'], ['no-preference', 'desktop']]) {
+        const ctx = await browser.newContext(sizes[device]);
         const page = await ctx.newPage();
         const cdp = await ctx.newCDPSession(page);
         await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: transparency }] });
@@ -67,10 +67,19 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit], ['fire
           const step = (t) => { gaps.push(t - last); last = t; scrollBy(0, 12); if (++n < 150) requestAnimationFrame(step); else { gaps.sort((a, b) => a - b); done({ median: +gaps[75].toFixed(1), p95: +gaps[142].toFixed(1) }); } };
           requestAnimationFrame(step);
         })));
-        report.push({ scroll: name, transparency, glass, runs });
+        report.push({ scroll: name, device, glass, runs });
         await ctx.close();
       }
     }
+    // Reduced transparency must leave the solid surfaces.
+    const ctx = await browser.newContext(sizes.desktop);
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
+    await page.goto('http://localhost:8102/');
+    await page.waitForTimeout(3000);
+    report.push({ reducedTransparencyGlass: await page.evaluate(() => document.documentElement.classList.contains('glass')) });
+    await ctx.close();
   }
   await browser.close();
 }

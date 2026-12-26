@@ -1,58 +1,50 @@
 // Liquid Glass on the floating navigation only: the top bar's two capsules, the now-viewing
 // pill, the round Fetch button and the Fetch palette. Content stays solid.
 //
-// The lens is glascii (MIT, see vendor/glascii). Chromium refracts the page behind each
-// surface; Safari and Firefox get a frosted pane with a curved, lit edge. Without
-// backdrop-filter, or when the visitor asks for less transparency or more contrast,
-// nothing mounts and the page keeps its solid surfaces.
-
-import { mountGlassLens } from './vendor/glascii/mount.js';
+// glass.css draws a frosted pane with a lit edge everywhere backdrop-filter works. On top of
+// that, Chromium with a mouse or trackpad gets real refraction from glascii (MIT, see
+// vendor/glascii). Phones skip it: an SVG filter over scrolling content costs too many frames,
+// and they never download the library. When the visitor asks for less transparency or more
+// contrast, or without backdrop-filter, the page keeps its solid surfaces.
 
 const PLAIN = ['(prefers-reduced-transparency: reduce)', '(prefers-contrast: more)', '(forced-colors: active)'];
+const REFRACT = '(hover: hover) and (pointer: fine)';
 
-// The tints are dark enough to hold text at AA over the white worksheet plates.
-const SMALL = { depth: 14, refraction: 0.9, dispersion: 0.45, frost: 8, saturation: 1.5, tint: 'rgba(18, 18, 22, 0.66)' };
-const SURFACES = [
-  { selector: '.topbar .brand', options: SMALL },
-  { selector: '.topbar nav', options: SMALL },
-  { selector: '.nv-pill', options: SMALL },
-  { selector: '.nv-fab', options: SMALL },
-  // A large pane of text: thicker frost and a darker tint. Refraction only, because
-  // the Safari fallback draws with ::before, which the phone sheet's grab handle uses.
-  { selector: '.nv-dialog', refractionOnly: true, options: { ...SMALL, depth: 22, frost: 18, tint: 'rgba(18, 18, 22, 0.8)' } },
-];
+// The tint is dark enough to hold text at AA over the white worksheet plates.
+const LENS = { preset: 'clear', sliceMaps: true, depth: 14, refraction: 0.9, dispersion: 0.45, frost: 14, saturation: 1.5, tint: 'rgba(18, 18, 22, 0.66)' };
+const SURFACES = ['.topbar .brand', '.topbar nav', '.nv-pill', '.nv-fab'];
 
 export default function glass() {
   const supported = CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
   if (!supported) return;
 
-  const queries = PLAIN.map((q) => window.matchMedia(q));
+  const plain = PLAIN.map((q) => window.matchMedia(q));
+  const pointer = window.matchMedia(REFRACT);
+  // Safari and Firefox accept url() in the syntax test but do not draw it, hence window.chrome.
+  const canRefract = CSS.supports('backdrop-filter', 'url(#x)') && Boolean(window.chrome);
   let lenses = [];
+  let run = 0;
 
-  const remove = () => {
+  const apply = async () => {
+    const mine = ++run;
     lenses.forEach((lens) => lens.dispose());
     lenses = [];
-    document.documentElement.classList.remove('glass');
-  };
+    const on = !plain.some((q) => q.matches);
+    document.documentElement.classList.toggle('glass', on);
+    if (!on || !canRefract || !pointer.matches) return;
 
-  const add = () => {
-    document.documentElement.classList.add('glass');
-    const refracts = CSS.supports('backdrop-filter', 'url(#x)') && Boolean(window.chrome);
-    for (const { selector, options, refractionOnly } of SURFACES) {
-      const node = document.querySelector(selector);
-      if (!node || (refractionOnly && !refracts)) continue;
-      try {
-        lenses.push(mountGlassLens(node, { preset: 'clear', sliceMaps: true, ...options }));
-      } catch (err) {
-        console.warn(`glass: ${selector} left solid`, err);
+    try {
+      const { mountGlassLens } = await import('./vendor/glascii/mount.js');
+      if (mine !== run) return; // a preference changed while the library was loading
+      for (const selector of SURFACES) {
+        const node = document.querySelector(selector);
+        if (node) lenses.push(mountGlassLens(node, LENS));
       }
+    } catch (err) {
+      console.warn('glass: refraction unavailable', err);
     }
   };
 
-  const apply = () => {
-    remove();
-    if (!queries.some((q) => q.matches)) add();
-  };
-  queries.forEach((q) => q.addEventListener?.('change', apply));
+  [...plain, pointer].forEach((q) => q.addEventListener?.('change', apply));
   apply();
 }
