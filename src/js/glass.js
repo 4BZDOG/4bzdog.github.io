@@ -20,8 +20,8 @@ export default function glass() {
 
   const plain = PLAIN.map((q) => window.matchMedia(q));
   const pointer = window.matchMedia(REFRACT);
-  // Safari and Firefox accept url() in the syntax test but do not draw it, hence window.chrome.
-  const canRefract = CSS.supports('backdrop-filter', 'url(#x)') && Boolean(window.chrome);
+  // Safari and Firefox accept url() in the syntax test but do not draw it, hence userAgentData, which only Chromium has.
+  const canRefract = CSS.supports('backdrop-filter', 'url(#x)') && Boolean(navigator.userAgentData);
   let lenses = [];
   let run = 0;
 
