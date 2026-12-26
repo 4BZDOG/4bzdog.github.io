@@ -1,0 +1,155 @@
+[
+ {
+  "tag": "chromium-desktop-before",
+  "glass": false,
+  "pill": "blur(14px) saturate(1.3)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": [
+   "[.WebGL-0x3c7c008ad600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x3c7c008ad600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x3c7c008ad600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ]
+ },
+ {
+  "tag": "chromium-desktop-after",
+  "glass": true,
+  "pill": "blur(5.88px) url(\"#glascii-lens-3\") saturate(1.5)",
+  "lensed": true,
+  "sideways": 0,
+  "errors": [
+   "[.WebGL-0x3c7c008a9000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+ },
+ {
+  "tag": "chromium-phone-before",
+  "glass": false,
+  "pill": "blur(14px) saturate(1.3)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": []
+ },
+ {
+  "tag": "chromium-phone-after",
+  "glass": true,
+  "pill": "blur(14px) saturate(1.6)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": []
+ },
+ {
+  "scroll": "before",
+  "device": "phone",
+  "glass": false,
+  "runs": [
+   {
+    "median": 50,
+    "p95": 66.7
+   },
+   {
+    "median": 50,
+    "p95": 66.7
+   },
+   {
+    "median": 50,
+    "p95": 50.1
+   }
+  ]
+ },
+ {
+  "scroll": "before",
+  "device": "desktop",
+  "glass": false,
+  "runs": [
+   {
+    "median": 66.7,
+    "p95": 116.6
+   },
+   {
+    "median": 66.7,
+    "p95": 83.4
+   },
+   {
+    "median": 66.7,
+    "p95": 83.4
+   }
+  ]
+ },
+ {
+  "scroll": "after",
+  "device": "phone",
+  "glass": true,
+  "runs": [
+   {
+    "median": 49.9,
+    "p95": 66.7
+   },
+   {
+    "median": 50,
+    "p95": 50.1
+   },
+   {
+    "median": 49.9,
+    "p95": 50.1
+   }
+  ]
+ },
+ {
+  "scroll": "after",
+  "device": "desktop",
+  "glass": true,
+  "runs": [
+   {
+    "median": 83.3,
+    "p95": 133.3
+   },
+   {
+    "median": 83.3,
+    "p95": 100.1
+   },
+   {
+    "median": 83.3,
+    "p95": 116.6
+   }
+  ]
+ },
+ {
+  "reducedTransparencyGlass": false
+ },
+ {
+  "tag": "webkit-desktop-after",
+  "glass": true,
+  "pill": "blur(14px) saturate(1.6)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": []
+ },
+ {
+  "tag": "webkit-phone-after",
+  "glass": true,
+  "pill": "blur(14px) saturate(1.6)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": []
+ },
+ {
+  "tag": "firefox-desktop-after",
+  "glass": true,
+  "pill": "blur(14px) saturate(1.6)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": [
+   "[JavaScript Warning: \"Failed to create WebGL context: WebGL creation failed: \n* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()\n* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)\" {file: \"http://localhost:8102/js/ground.js?v=8e961740a3\" line: 142}]"
+  ]
+ },
+ {
+  "tag": "firefox-phone-after",
+  "glass": true,
+  "pill": "blur(14px) saturate(1.6)",
+  "lensed": false,
+  "sideways": 0,
+  "errors": [
+   "[JavaScript Warning: \"Failed to create WebGL context: WebGL creation failed: \n* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()\n* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)\" {file: \"http://localhost:8102/js/ground.js?v=8e961740a3\" line: 142}]"
+  ]
+ }
+]
