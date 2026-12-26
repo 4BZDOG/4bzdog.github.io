@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Liquid Glass. Styles for glass.js, which adds html.glass only when the lenses
+   mount, so every rule here falls away with them.
+   ========================================================================== */
+
+/* The full-width bar gives way to two floating capsules. */
+.glass .topbar.scrolled {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+.glass .topbar .brand,
+.glass .topbar nav {
+  height: 44px;
+  border-radius: 999px;
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
+}
+/* The negative margin keeps the logo and links where they were on the page gutter. */
+.glass .topbar .brand { padding: 0 16px 0 9px; margin-left: -9px; }
+.glass .topbar nav { padding: 0 6px; margin-right: -6px; }
+.glass .topbar nav a { color: var(--text); }
+
+.glass .nv-pill,
+.glass .nv-fab,
+.glass .nv-dialog { border-color: rgba(236, 230, 216, 0.22); }
+.glass .nv-pill-num,
+.glass .nv-pill-step { color: var(--text); }
+.glass .nv-group,
+.glass .nv-opt-num,
+.glass .nv-opt-kind,
+.glass .nv-foot { color: var(--muted); }
+/* Lighter scrim, so there is something behind the palette to see through it. */
+.glass .nv-scrim {
+  background: rgba(6, 6, 7, 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
